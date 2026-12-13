@@ -19,13 +19,13 @@ export default function CvPage() {
   return (
     <motion.div {...PAGE_TRANSITION}>
       {/* Sticky Top Action Bar */}
-      <div className="no-print sticky top-16 z-30 border-b border-[#27272A] bg-[#09090B]/90 backdrop-blur-md">
+      <div className="no-print sticky top-16 z-30 border-b border-[#E2E8F0] bg-[#F8FAFC]/90 backdrop-blur-md dark:border-[#334155] dark:bg-[#0F172A]/90">
         <div className="mx-auto flex h-14 max-w-[1160px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
             to="/"
-            className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs font-medium text-[#A1A1AA] transition-colors hover:text-[#FAFAFA]"
+            className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs font-semibold text-[#475569] transition-colors hover:text-[#2563EB] dark:text-[#CBD5E1] dark:hover:text-[#38BDF8]"
           >
-            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             <span>Back to Portfolio</span>
           </Link>
 
@@ -33,18 +33,18 @@ export default function CvPage() {
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#27272A] bg-[#111113] px-4 text-xs font-medium text-[#FAFAFA] transition-colors hover:border-[#3F3F46] hover:bg-[#18181B]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 text-xs font-semibold text-[#0F172A] shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-colors hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC] dark:hover:border-[#475569]"
             >
-              <Printer className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              <Printer className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span className="hidden sm:inline">Print View</span>
             </button>
 
             <a
               href={PROFILE.cvPath}
               download={PROFILE.cvFileName}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#FAFAFA] px-4 text-xs font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] transition-colors hover:bg-[#1D4ED8] dark:bg-[#38BDF8] dark:text-[#0F172A] dark:shadow-none dark:hover:bg-[#7DD3FC]"
             >
-              <Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Download PDF</span>
             </a>
           </div>
@@ -53,16 +53,16 @@ export default function CvPage() {
 
       {/* Embedded Resume Document Preview */}
       <div className="mx-auto max-w-[920px] px-4 py-12 sm:px-6 md:py-16">
-        <div className="print-surface rounded-xl border border-[#27272A] bg-[#111113] p-6 sm:p-10 md:p-12">
+        <div className="print-surface rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-10 md:p-12 dark:border-[#334155] dark:bg-[#1E293B] dark:shadow-none">
           {/* Header */}
-          <header className="border-b border-[#27272A] pb-8">
-            <h1 className="text-3xl font-bold tracking-tight text-[#FAFAFA] sm:text-4xl">
+          <header className="border-b border-[#E2E8F0] pb-8 dark:border-[#334155]">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl dark:text-[#F8FAFC]">
               {profile.fullName}
             </h1>
-            <p className="mt-2 font-mono text-sm text-[#38BDF8]">
+            <p className="mt-2 font-mono text-sm font-medium text-[#2563EB] dark:text-[#38BDF8]">
               {profile.headline}
             </p>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-[#A1A1AA]">
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-[#475569] dark:text-[#CBD5E1]">
               <span>{profile.location}</span>
               <span>{profile.email}</span>
               <span>{profile.phone}</span>
@@ -70,45 +70,45 @@ export default function CvPage() {
                 href={profile.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 underline decoration-[#3F3F46] underline-offset-4 hover:text-[#FAFAFA]"
+                className="inline-flex items-center gap-1 underline decoration-[#CBD5E1] underline-offset-4 hover:text-[#2563EB] dark:decoration-[#475569] dark:hover:text-[#38BDF8]"
               >
                 github.com/{githubHandle}
-                <ExternalLink className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
+                <ExternalLink className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
               </a>
               <a
                 href="https://wimalasooriya-farms.web.app"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 underline decoration-[#3F3F46] underline-offset-4 hover:text-[#FAFAFA]"
+                className="inline-flex items-center gap-1 underline decoration-[#CBD5E1] underline-offset-4 hover:text-[#2563EB] dark:decoration-[#475569] dark:hover:text-[#38BDF8]"
               >
                 wimalasooriya-farms.web.app
-                <ExternalLink className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
+                <ExternalLink className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
               </a>
             </div>
           </header>
 
           {/* Engineering Summary */}
-          <section className="mt-8 border-b border-[#27272A] pb-8">
-            <h2 className="font-mono text-xs font-semibold tracking-wider text-[#38BDF8] uppercase">
+          <section className="mt-8 border-b border-[#E2E8F0] pb-8 dark:border-[#334155]">
+            <h2 className="font-mono text-xs font-semibold tracking-wider text-[#2563EB] uppercase dark:text-[#38BDF8]">
               Profile Summary
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">
+            <p className="mt-3 text-sm leading-[1.65] text-[#475569] dark:text-[#CBD5E1]">
               {PROFILE.valueProposition}
             </p>
           </section>
 
           {/* Technical Skills */}
-          <section className="mt-8 border-b border-[#27272A] pb-8">
-            <h2 className="font-mono text-xs font-semibold tracking-wider text-[#38BDF8] uppercase">
+          <section className="mt-8 border-b border-[#E2E8F0] pb-8 dark:border-[#334155]">
+            <h2 className="font-mono text-xs font-semibold tracking-wider text-[#2563EB] uppercase dark:text-[#38BDF8]">
               Technical Skills
             </h2>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {SKILL_GROUPS.map((group) => (
                 <div key={group.id}>
-                  <h3 className="text-sm font-semibold text-[#FAFAFA]">
+                  <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     {group.category}
                   </h3>
-                  <p className="mt-1 font-mono text-xs leading-relaxed text-[#A1A1AA]">
+                  <p className="mt-1 font-mono text-xs leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
                     {group.items.join(' • ')}
                   </p>
                 </div>
@@ -117,25 +117,25 @@ export default function CvPage() {
           </section>
 
           {/* Key Projects */}
-          <section className="mt-8 border-b border-[#27272A] pb-8">
-            <h2 className="font-mono text-xs font-semibold tracking-wider text-[#38BDF8] uppercase">
+          <section className="mt-8 border-b border-[#E2E8F0] pb-8 dark:border-[#334155]">
+            <h2 className="font-mono text-xs font-semibold tracking-wider text-[#2563EB] uppercase dark:text-[#38BDF8]">
               Key Engineering Projects
             </h2>
             <div className="mt-4 space-y-5">
               {PROJECTS.map((project) => (
                 <div key={project.slug}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-base font-semibold text-[#FAFAFA]">
+                    <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {project.title}
                     </h3>
-                    <span className="font-mono text-xs text-[#8E8E98]">
+                    <span className="font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
                       {project.year} • {project.role}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#A1A1AA]">
+                  <p className="mt-1.5 text-sm leading-[1.65] text-[#475569] dark:text-[#CBD5E1]">
                     {project.summary}
                   </p>
-                  <p className="mt-1.5 font-mono text-xs text-[#8E8E98]">
+                  <p className="mt-1.5 font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
                     Stack: {project.stack.join(', ')}
                   </p>
                 </div>
@@ -145,24 +145,24 @@ export default function CvPage() {
 
           {/* Education & Milestones */}
           <section className="mt-8">
-            <h2 className="font-mono text-xs font-semibold tracking-wider text-[#38BDF8] uppercase">
+            <h2 className="font-mono text-xs font-semibold tracking-wider text-[#2563EB] uppercase dark:text-[#38BDF8]">
               Education, Certifications &amp; Experience
             </h2>
             <div className="mt-4 space-y-5">
               {MILESTONES.map((milestone) => (
                 <div key={milestone.id}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-base font-semibold text-[#FAFAFA]">
+                    <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {milestone.title}
                     </h3>
-                    <span className="font-mono text-xs text-[#38BDF8]">
+                    <span className="font-mono text-xs font-semibold text-[#2563EB] dark:text-[#38BDF8]">
                       {milestone.period}
                     </span>
                   </div>
-                  <p className="font-mono text-xs text-[#8E8E98]">
+                  <p className="font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
                     {milestone.organization}
                   </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#A1A1AA]">
+                  <p className="mt-1.5 text-sm leading-[1.65] text-[#475569] dark:text-[#CBD5E1]">
                     {milestone.description}
                   </p>
                 </div>

@@ -12,6 +12,7 @@ import {
   Send,
 } from 'lucide-react';
 import { useProfile } from '../context/ProfileContext';
+import { useToast } from '../context/ToastContext';
 import { PROFILE, extractGithubHandle } from '../data/profile';
 import {
   ALLOWED_INQUIRY_TYPES,
@@ -20,12 +21,21 @@ import {
 } from '../lib/firebase';
 import { createRevealProps } from '../lib/motion';
 
-export default function ContactSection({ preselectedInquiryType, preselectSeq = 0 }) {
+export default function ContactSection({
+  preselectedInquiryType,
+  preselectedService = '',
+  preselectSeq = 0,
+}) {
   const { profile } = useProfile();
+  const { showToast } = useToast();
   const githubHandle = extractGithubHandle(profile.githubUrl);
   const telHref = `tel:${profile.phone.replace(/\s+/g, '')}`;
+
   const [copied, setCopied] = useState(false);
+  const [highlightForm, setHighlightForm] = useState(false);
   const copyTimerRef = useRef(null);
+  const highlightTimerRef = useRef(null);
+  const nameInputRef = useRef(null);
 
   const [formState, setFormState] = useState({
     name: '',
@@ -42,30 +52,48 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
 
   useEffect(() => {
     return () => {
-      if (copyTimerRef.current) {
-        clearTimeout(copyTimerRef.current);
-      }
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
     };
   }, []);
 
-  // Sync inquiry type when "Request a Custom Quote" is triggered
+  // Sync inquiry type and briefly highlight the form when triggered from Services
   useEffect(() => {
     if (
+      preselectSeq > 0 &&
       preselectedInquiryType &&
       ALLOWED_INQUIRY_TYPES.includes(preselectedInquiryType)
     ) {
       setFormState((prev) => ({
         ...prev,
         inquiryType: preselectedInquiryType,
+        message:
+          !prev.message && preselectedService
+            ? `Hi Deshan, I would like a custom quote for: ${preselectedService}.`
+            : prev.message,
       }));
+
+      setHighlightForm(true);
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+      highlightTimerRef.current = setTimeout(() => {
+        setHighlightForm(false);
+        highlightTimerRef.current = null;
+      }, 1500);
+
+      const focusTimer = setTimeout(() => {
+        nameInputRef.current?.focus({ preventScroll: true });
+      }, 350);
+
+      return () => clearTimeout(focusTimer);
     }
-  }, [preselectedInquiryType, preselectSeq]);
+  }, [preselectedInquiryType, preselectedService, preselectSeq]);
 
   const scheduleCopiedReset = () => {
     if (copyTimerRef.current) {
       clearTimeout(copyTimerRef.current);
     }
     setCopied(true);
+    showToast('Email copied!', 'success');
     copyTimerRef.current = setTimeout(() => {
       setCopied(false);
       copyTimerRef.current = null;
@@ -77,7 +105,6 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
       await navigator.clipboard.writeText(profile.email);
       scheduleCopiedReset();
     } catch {
-      // Fallback for restricted clipboard contexts
       const textarea = document.createElement('textarea');
       textarea.value = profile.email;
       textarea.setAttribute('readonly', '');
@@ -146,6 +173,7 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
       setStatusMessage(
         'Message received and stored securely. Thank you—I will get back to you shortly.'
       );
+      showToast('Message sent to Deshan!', 'success');
       setFormState({
         name: '',
         email: '',
@@ -167,35 +195,35 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="py-24 md:py-32"
+      className="py-20 md:py-28"
     >
       <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Column: Direct Details & Copy Email */}
           <motion.div {...createRevealProps(0)} className="lg:col-span-5">
-            <p className="font-mono text-xs font-medium tracking-wider text-[#38BDF8] uppercase">
+            <p className="font-mono text-xs font-semibold tracking-wider text-[#2563EB] uppercase dark:text-[#38BDF8]">
               Direct Inquiry
             </p>
             <h2
               id="contact-heading"
-              className="mt-3 text-3xl font-bold tracking-tight text-[#FAFAFA] sm:text-4xl"
+              className="mt-3 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl dark:text-[#F8FAFC]"
             >
               Let&apos;s engineer reliable systems together.
             </h2>
 
-            <p className="mt-4 text-base leading-relaxed text-[#A1A1AA]">
+            <p className="mt-4 text-base leading-[1.65] text-[#475569] dark:text-[#CBD5E1]">
               Whether you are hiring for a DevOps or Software Engineering role, or need a reliable Flutter &amp; Firebase product shipped, reach out directly.
             </p>
 
             {/* Copy Email Box */}
-            <div className="mt-8 rounded-xl border border-[#27272A] bg-[#111113] p-5">
-              <span className="font-mono text-xs text-[#8E8E98]">
+            <div className="mt-8 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:border-[#334155] dark:bg-[#1E293B]">
+              <span className="font-mono text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                 DIRECT EMAIL
               </span>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                 <a
                   href={`mailto:${profile.email}`}
-                  className="font-mono text-sm font-medium text-[#FAFAFA] break-all transition-colors hover:text-[#38BDF8]"
+                  className="font-mono text-sm font-medium text-[#0F172A] break-all transition-colors hover:text-[#2563EB] dark:text-[#F8FAFC] dark:hover:text-[#38BDF8]"
                 >
                   {profile.email}
                 </a>
@@ -205,22 +233,22 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
                   onClick={handleCopyEmail}
                   whileTap={{ scale: 0.98 }}
                   aria-label="Copy email address to clipboard"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#27272A] bg-[#09090B] px-3.5 text-xs font-medium text-[#FAFAFA] transition-colors hover:border-[#3F3F46] hover:bg-[#18181B]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#CBD5E1] hover:bg-white dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#475569]"
                 >
                   {copied ? (
                     <>
                       <Check
-                        className="h-4 w-4 text-[#22C55E]"
-                        strokeWidth={1.5}
+                        className="h-4 w-4 text-[#059669] dark:text-[#34D399]"
+                        strokeWidth={2}
                         aria-hidden="true"
                       />
-                      <span className="text-[#22C55E]">Copied!</span>
+                      <span className="text-[#059669] dark:text-[#34D399]">Copied!</span>
                     </>
                   ) : (
                     <>
                       <Copy
-                        className="h-4 w-4 text-[#A1A1AA]"
-                        strokeWidth={1.5}
+                        className="h-4 w-4 text-[#475569] dark:text-[#94A3B8]"
+                        strokeWidth={1.75}
                         aria-hidden="true"
                       />
                       <span>Copy Email</span>
@@ -229,10 +257,9 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
                 </motion.button>
               </div>
 
-              {/* Accessible live status toast */}
               <div aria-live="polite" className="min-h-[20px] pt-2">
                 {copied && (
-                  <p className="font-mono text-xs text-[#22C55E]">
+                  <p className="font-mono text-xs text-[#059669] dark:text-[#34D399]">
                     Copied to clipboard: {profile.email}
                   </p>
                 )}
@@ -240,17 +267,17 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
             </div>
 
             {/* Clickable Phone Box */}
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#27272A] bg-[#111113] p-5">
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:border-[#334155] dark:bg-[#1E293B]">
               <div>
-                <span className="font-mono text-xs text-[#8E8E98]">
+                <span className="font-mono text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                   DIRECT PHONE
                 </span>
                 <div className="mt-1.5">
                   <a
                     href={telHref}
-                    className="inline-flex items-center gap-2 font-mono text-sm font-medium text-[#FAFAFA] transition-colors hover:text-[#38BDF8]"
+                    className="inline-flex items-center gap-2 font-mono text-sm font-medium text-[#0F172A] transition-colors hover:text-[#2563EB] dark:text-[#F8FAFC] dark:hover:text-[#38BDF8]"
                   >
-                    <Phone className="h-4 w-4 text-[#38BDF8]" strokeWidth={1.5} aria-hidden="true" />
+                    <Phone className="h-4 w-4 text-[#2563EB] dark:text-[#38BDF8]" strokeWidth={1.75} aria-hidden="true" />
                     <span>{profile.phone}</span>
                   </a>
                 </div>
@@ -258,39 +285,39 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
               <a
                 href={telHref}
                 aria-label={`Call ${profile.phone}`}
-                className="inline-flex min-h-[44px] items-center rounded-md border border-[#27272A] bg-[#09090B] px-3.5 text-xs font-medium text-[#FAFAFA] transition-colors hover:border-[#3F3F46] hover:bg-[#18181B]"
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#CBD5E1] hover:bg-white dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#475569]"
               >
                 Call Now
               </a>
             </div>
 
-            <div className="mt-4 flex items-center gap-2 text-sm text-[#A1A1AA]">
+            <div className="mt-4 flex items-center gap-2 text-sm text-[#475569] dark:text-[#CBD5E1]">
               <Clock
-                className="h-4 w-4 text-[#38BDF8]"
-                strokeWidth={1.5}
+                className="h-4 w-4 text-[#2563EB] dark:text-[#38BDF8]"
+                strokeWidth={1.75}
                 aria-hidden="true"
               />
               <span>{PROFILE.responseExpectation}</span>
             </div>
 
             {/* External Profiles */}
-            <div className="mt-8 flex flex-wrap gap-2 border-t border-[#27272A] pt-6">
+            <div className="mt-8 flex flex-wrap gap-2 border-t border-[#E2E8F0] pt-6 dark:border-[#334155]">
               <a
                 href={profile.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#27272A] bg-[#111113] px-4 text-sm text-[#A1A1AA] transition-colors hover:border-[#3F3F46] hover:bg-[#18181B] hover:text-[#FAFAFA]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-[#475569] shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-colors hover:border-[#CBD5E1] hover:text-[#0F172A] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:hover:border-[#475569] dark:hover:text-[#F8FAFC]"
               >
-                <Github className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                <Github className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>GitHub ({githubHandle})</span>
               </a>
               <a
                 href={profile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#27272A] bg-[#111113] px-4 text-sm text-[#A1A1AA] transition-colors hover:border-[#3F3F46] hover:bg-[#18181B] hover:text-[#FAFAFA]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-[#475569] shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-colors hover:border-[#CBD5E1] hover:text-[#0F172A] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:hover:border-[#475569] dark:hover:text-[#F8FAFC]"
               >
-                <Linkedin className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                <Linkedin className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>LinkedIn</span>
               </a>
             </div>
@@ -301,9 +328,13 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-xl border border-[#27272A] bg-[#111113] p-6 md:p-8"
+              className={`rounded-2xl border bg-white p-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-all duration-300 md:p-8 dark:bg-[#1E293B] dark:shadow-none ${
+                highlightForm
+                  ? 'border-[#2563EB] ring-2 ring-[#2563EB]/30 dark:border-[#38BDF8] dark:ring-[#38BDF8]/30'
+                  : 'border-[#E2E8F0] dark:border-[#334155]'
+              }`}
             >
-              {/* Hidden Honeypot Input for Bot Prevention */}
+              {/* Hidden Honeypot Input */}
               <div className="sr-only" aria-hidden="true">
                 <label htmlFor="companyWebsite">Company Website</label>
                 <input
@@ -322,11 +353,12 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="block text-sm font-medium text-[#FAFAFA]"
+                    className="block text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]"
                   >
-                    Full Name <span className="text-[#38BDF8]">*</span>
+                    Full Name <span className="text-[#2563EB] dark:text-[#38BDF8]">*</span>
                   </label>
                   <input
+                    ref={nameInputRef}
                     id="contact-name"
                     name="name"
                     type="text"
@@ -340,17 +372,17 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
                     aria-describedby={
                       fieldErrors.name ? 'contact-name-error' : undefined
                     }
-                    className={`mt-2 min-h-[44px] w-full rounded-md border bg-[#09090B] px-3.5 text-sm text-[#FAFAFA] placeholder-[#71717A] transition-colors focus:outline-none ${
+                    className={`mt-2 min-h-[44px] w-full rounded-lg border bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder-[#64748B] transition-colors focus:outline-none dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:placeholder-[#64748B] ${
                       fieldErrors.name
-                        ? 'border-red-500/80 focus:border-red-400'
-                        : 'border-[#27272A] focus:border-[#38BDF8]'
+                        ? 'border-red-500 focus:border-red-500'
+                        : 'border-[#E2E8F0] focus:border-[#2563EB] dark:border-[#334155] dark:focus:border-[#38BDF8]'
                     }`}
                   />
                   {fieldErrors.name && (
                     <p
                       id="contact-name-error"
                       role="alert"
-                      className="mt-1.5 text-xs text-red-400"
+                      className="mt-1.5 text-xs text-red-600 dark:text-red-400"
                     >
                       {fieldErrors.name}
                     </p>
@@ -361,9 +393,9 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="block text-sm font-medium text-[#FAFAFA]"
+                    className="block text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]"
                   >
-                    Email Address <span className="text-[#38BDF8]">*</span>
+                    Email Address <span className="text-[#2563EB] dark:text-[#38BDF8]">*</span>
                   </label>
                   <input
                     id="contact-email"
@@ -379,17 +411,17 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
                     aria-describedby={
                       fieldErrors.email ? 'contact-email-error' : undefined
                     }
-                    className={`mt-2 min-h-[44px] w-full rounded-md border bg-[#09090B] px-3.5 text-sm text-[#FAFAFA] placeholder-[#71717A] transition-colors focus:outline-none ${
+                    className={`mt-2 min-h-[44px] w-full rounded-lg border bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder-[#64748B] transition-colors focus:outline-none dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:placeholder-[#64748B] ${
                       fieldErrors.email
-                        ? 'border-red-500/80 focus:border-red-400'
-                        : 'border-[#27272A] focus:border-[#38BDF8]'
+                        ? 'border-red-500 focus:border-red-500'
+                        : 'border-[#E2E8F0] focus:border-[#2563EB] dark:border-[#334155] dark:focus:border-[#38BDF8]'
                     }`}
                   />
                   {fieldErrors.email && (
                     <p
                       id="contact-email-error"
                       role="alert"
-                      className="mt-1.5 text-xs text-red-400"
+                      className="mt-1.5 text-xs text-red-600 dark:text-red-400"
                     >
                       {fieldErrors.email}
                     </p>
@@ -401,9 +433,9 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
               <div className="mt-5">
                 <label
                   htmlFor="contact-inquiry-type"
-                  className="block text-sm font-medium text-[#FAFAFA]"
+                  className="block text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]"
                 >
-                  Inquiry Type <span className="text-[#38BDF8]">*</span>
+                  Inquiry Type <span className="text-[#2563EB] dark:text-[#38BDF8]">*</span>
                 </label>
                 <select
                   id="contact-inquiry-type"
@@ -411,7 +443,7 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
                   value={formState.inquiryType}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  className="mt-2 min-h-[44px] w-full rounded-md border border-[#27272A] bg-[#09090B] px-3.5 text-sm text-[#FAFAFA] transition-colors focus:border-[#38BDF8] focus:outline-none"
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] transition-colors focus:border-[#2563EB] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#38BDF8]"
                 >
                   {ALLOWED_INQUIRY_TYPES.map((type) => (
                     <option key={type} value={type}>
@@ -426,11 +458,11 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="contact-message"
-                    className="block text-sm font-medium text-[#FAFAFA]"
+                    className="block text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]"
                   >
-                    Message <span className="text-[#38BDF8]">*</span>
+                    Message <span className="text-[#2563EB] dark:text-[#38BDF8]">*</span>
                   </label>
-                  <span className="font-mono text-xs text-[#8E8E98]">
+                  <span className="font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
                     {formState.message.trim().length}/3000
                   </span>
                 </div>
@@ -447,17 +479,17 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
                   aria-describedby={
                     fieldErrors.message ? 'contact-message-error' : undefined
                   }
-                  className={`mt-2 w-full rounded-md border bg-[#09090B] p-3.5 text-sm leading-relaxed text-[#FAFAFA] placeholder-[#71717A] transition-colors focus:outline-none ${
+                  className={`mt-2 w-full rounded-lg border bg-[#F8FAFC] p-3.5 text-sm leading-[1.65] text-[#0F172A] placeholder-[#64748B] transition-colors focus:outline-none dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:placeholder-[#64748B] ${
                     fieldErrors.message
-                      ? 'border-red-500/80 focus:border-red-400'
-                      : 'border-[#27272A] focus:border-[#38BDF8]'
+                      ? 'border-red-500 focus:border-red-500'
+                      : 'border-[#E2E8F0] focus:border-[#2563EB] dark:border-[#334155] dark:focus:border-[#38BDF8]'
                   }`}
                 />
                 {fieldErrors.message && (
                   <p
                     id="contact-message-error"
                     role="alert"
-                    className="mt-1.5 text-xs text-red-400"
+                    className="mt-1.5 text-xs text-red-600 dark:text-red-400"
                   >
                     {fieldErrors.message}
                   </p>
@@ -467,10 +499,10 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
               {/* Status Feedback Banner */}
               <div aria-live="polite" className="mt-5">
                 {submitStatus === 'success' && (
-                  <div className="flex items-start gap-2.5 rounded-md border border-[#22C55E]/40 bg-[#09090B] p-3.5 text-sm text-[#FAFAFA]">
+                  <div className="flex items-start gap-2.5 rounded-lg border border-[#059669]/35 bg-[#ECFDF5] p-3.5 text-sm text-[#065F46] dark:border-[#34D399]/35 dark:bg-[#064E3B]/40 dark:text-[#D1FAE5]">
                     <Check
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#22C55E]"
-                      strokeWidth={1.5}
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#059669] dark:text-[#34D399]"
+                      strokeWidth={2}
                       aria-hidden="true"
                     />
                     <span>{statusMessage}</span>
@@ -478,10 +510,10 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
                 )}
 
                 {submitStatus === 'error' && statusMessage && (
-                  <div className="flex items-start gap-2.5 rounded-md border border-red-500/40 bg-[#09090B] p-3.5 text-sm text-red-300">
+                  <div className="flex items-start gap-2.5 rounded-lg border border-red-500/40 bg-red-50 p-3.5 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
                     <AlertCircle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-red-400"
-                      strokeWidth={1.5}
+                      className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400"
+                      strokeWidth={1.75}
                       aria-hidden="true"
                     />
                     <span>{statusMessage}</span>
@@ -491,7 +523,7 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
 
               {/* Submit Action */}
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                <p className="font-mono text-xs text-[#8E8E98]">
+                <p className="font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
                   Stored via Cloud Firestore • Validation enforced
                 </p>
 
@@ -499,30 +531,30 @@ export default function ContactSection({ preselectedInquiryType, preselectSeq = 
                   type="submit"
                   disabled={submitStatus === 'submitting'}
                   whileTap={{ scale: 0.98 }}
-                  className="inline-flex min-h-[44px] min-w-[164px] items-center justify-center gap-2 rounded-md bg-[#FAFAFA] px-5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-[44px] min-w-[168px] items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.24)] transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#38BDF8] dark:text-[#0F172A] dark:shadow-none dark:hover:bg-[#7DD3FC]"
                 >
                   {submitStatus === 'submitting' ? (
                     <>
                       <Loader2
                         className="h-4 w-4 animate-spin"
-                        strokeWidth={1.5}
+                        strokeWidth={1.75}
                         aria-hidden="true"
                       />
                       <span>Sending...</span>
                     </>
                   ) : submitStatus === 'success' ? (
                     <>
-                      <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                      <Check className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                       <span>Message Sent ✓</span>
                     </>
                   ) : submitStatus === 'error' ? (
                     <>
-                      <Send className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                      <Send className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>Retry Submission</span>
                     </>
                   ) : (
                     <>
-                      <Send className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                      <Send className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>Send Message</span>
                     </>
                   )}

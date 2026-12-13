@@ -14,14 +14,18 @@ import {
   LogOut,
   Mail,
   MapPin,
+  Moon,
   Phone,
   Save,
   ShieldAlert,
+  Sun,
   Trash2,
   UserCog,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useProfile } from '../context/ProfileContext';
+import { useTheme } from '../context/ThemeContext';
+import { useToast } from '../context/ToastContext';
 import { extractGithubHandle } from '../data/profile';
 import {
   ADMIN_EMAIL,
@@ -57,6 +61,8 @@ function formatTimestamp(ts) {
 
 export default function AdminPage() {
   const { profile, isLiveSynced } = useProfile();
+  const { isDark, toggleTheme } = useTheme();
+  const { showToast } = useToast();
 
   // Auth state
   const [user, setUser] = useState(null);
@@ -96,7 +102,6 @@ export default function AdminPage() {
     return () => unsubscribe();
   }, []);
 
-  // Sync editor form when remote profile arrives (unless user is mid-edit)
   useEffect(() => {
     if (Object.keys(touchedProfile).length === 0) {
       setFormProfile(profile);
@@ -113,7 +118,6 @@ export default function AdminPage() {
     Boolean(user?.email) &&
     user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
-  // Subscribe to contact_messages when authenticated as admin
   useEffect(() => {
     if (!isAuthorizedAdmin) {
       setMessages([]);
@@ -142,7 +146,6 @@ export default function AdminPage() {
     return () => unsubscribe();
   }, [isAuthorizedAdmin]);
 
-  // Close delete modal on Escape
   useEffect(() => {
     if (!deleteTarget) return;
     const onKeyDown = (e) => {
@@ -154,13 +157,19 @@ export default function AdminPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [deleteTarget, deleting]);
 
-  const showProfileToast = (type, text) => {
+  const showInlineToast = (type, text) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setProfileToast({ type, text });
     toastTimerRef.current = setTimeout(() => {
       setProfileToast(null);
       toastTimerRef.current = null;
     }, 4000);
+  };
+
+  const handleThemeToggle = () => {
+    const nextLabel = isDark ? 'Light Mode' : 'Dark Mode';
+    toggleTheme();
+    showToast(`Theme switched to ${nextLabel}`, 'info');
   };
 
   const handleLogin = async (e) => {
@@ -219,7 +228,7 @@ export default function AdminPage() {
     const validation = validateProfilePayload(formProfile);
     if (!validation.isValid) {
       setProfileErrors(validation.errors);
-      showProfileToast('error', 'Please fix the highlighted validation errors.');
+      showInlineToast('error', 'Please fix the highlighted validation errors.');
       return;
     }
 
@@ -230,13 +239,14 @@ export default function AdminPage() {
 
     if (result.ok) {
       setTouchedProfile({});
-      showProfileToast(
+      showInlineToast(
         'success',
         'Profile settings saved. Live site updated in real time.'
       );
+      showToast('Profile settings saved!', 'success');
     } else {
       if (result.errors) setProfileErrors(result.errors);
-      showProfileToast('error', result.error || 'Failed to save changes.');
+      showInlineToast('error', result.error || 'Failed to save changes.');
     }
   };
 
@@ -256,25 +266,30 @@ export default function AdminPage() {
     setDeleting(false);
     if (res.ok) {
       setDeleteTarget(null);
+      showToast('Message deleted', 'info');
     } else {
       setInboxError(res.error);
       setDeleteTarget(null);
     }
   };
 
-  const unreadCount = messages.filter((m) => (m.status || 'unread') === 'unread').length;
+  const unreadCount = messages.filter(
+    (m) => (m.status || 'unread') === 'unread'
+  ).length;
   const previewGithubHandle = extractGithubHandle(formProfile.githubUrl);
   const previewTelHref = `tel:${(formProfile.phone || '').replace(/\s+/g, '')}`;
 
-  // Loading auth state
   if (!authReady) {
     return (
       <motion.div
         {...PAGE_TRANSITION}
-        className="flex min-h-screen items-center justify-center bg-[#09090B] px-4"
+        className="flex min-h-screen items-center justify-center px-4"
       >
-        <div className="flex items-center gap-3 font-mono text-sm text-[#A1A1AA]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#38BDF8]" aria-hidden="true" />
+        <div className="flex items-center gap-3 font-mono text-sm text-[#475569] dark:text-[#CBD5E1]">
+          <Loader2
+            className="h-4 w-4 animate-spin text-[#2563EB] dark:text-[#38BDF8]"
+            aria-hidden="true"
+          />
           <span>Verifying session...</span>
         </div>
       </motion.div>
@@ -286,37 +301,58 @@ export default function AdminPage() {
     return (
       <motion.div
         {...PAGE_TRANSITION}
-        className="flex min-h-screen flex-col justify-between bg-[#09090B] px-4 py-10 sm:px-6"
+        className="flex min-h-screen flex-col justify-between px-4 py-10 sm:px-6"
       >
-        <div className="mx-auto w-full max-w-[1160px]">
+        <div className="mx-auto flex w-full max-w-[1160px] items-center justify-between">
           <Link
             to="/"
-            className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs font-medium text-[#A1A1AA] transition-colors hover:text-[#FAFAFA]"
+            className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs font-semibold text-[#475569] transition-colors hover:text-[#2563EB] dark:text-[#CBD5E1] dark:hover:text-[#38BDF8]"
           >
-            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             <span>Back to Live Portfolio</span>
           </Link>
+
+          <button
+            type="button"
+            onClick={handleThemeToggle}
+            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]"
+          >
+            {isDark ? (
+              <Sun className="h-4 w-4 text-[#FBBF24]" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+            )}
+          </button>
         </div>
 
         <div className="mx-auto my-auto w-full max-w-md py-12">
-          <div className="rounded-xl border border-[#27272A] bg-[#111113] p-6 sm:p-8">
-            <div className="flex items-center gap-3 border-b border-[#27272A] pb-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#27272A] bg-[#09090B]">
-                <Lock className="h-4 w-4 text-[#38BDF8]" strokeWidth={1.5} aria-hidden="true" />
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_12px_30px_rgba(15,23,42,0.08)] sm:p-8 dark:border-[#334155] dark:bg-[#1E293B] dark:shadow-none">
+            <div className="flex items-center gap-3 border-b border-[#E2E8F0] pb-5 dark:border-[#334155]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#0F172A]">
+                <Lock
+                  className="h-4 w-4 text-[#2563EB] dark:text-[#38BDF8]"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </div>
               <div>
-                <h1 className="text-lg font-semibold tracking-tight text-[#FAFAFA]">
+                <h1 className="text-lg font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                   Admin Console
                 </h1>
-                <p className="font-mono text-xs text-[#8E8E98]">
+                <p className="font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
                   Authorized portfolio owner access only
                 </p>
               </div>
             </div>
 
             {!isFirebaseConfigured && (
-              <div className="mt-5 flex items-start gap-2.5 rounded-md border border-amber-500/40 bg-[#09090B] p-3.5 text-xs text-amber-200">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" strokeWidth={1.5} aria-hidden="true" />
+              <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-amber-500/40 bg-amber-50 p-3.5 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
                 <span>
                   Firebase environment variables are not configured in <code>.env</code>.
                 </span>
@@ -327,7 +363,7 @@ export default function AdminPage() {
               <div>
                 <label
                   htmlFor="admin-email"
-                  className="block text-sm font-medium text-[#FAFAFA]"
+                  className="block text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]"
                 >
                   Admin Email
                 </label>
@@ -338,14 +374,14 @@ export default function AdminPage() {
                   autoComplete="email"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  className="mt-2 min-h-[44px] w-full rounded-md border border-[#27272A] bg-[#09090B] px-3.5 text-sm text-[#FAFAFA] placeholder-[#71717A] transition-colors focus:border-[#38BDF8] focus:outline-none"
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder-[#64748B] transition-colors focus:border-[#2563EB] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#38BDF8]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="admin-password"
-                  className="block text-sm font-medium text-[#FAFAFA]"
+                  className="block text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]"
                 >
                   Password
                 </label>
@@ -358,18 +394,18 @@ export default function AdminPage() {
                     placeholder="Enter admin password"
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
-                    className="min-h-[44px] w-full rounded-md border border-[#27272A] bg-[#09090B] pr-12 pl-3.5 text-sm text-[#FAFAFA] placeholder-[#71717A] transition-colors focus:border-[#38BDF8] focus:outline-none"
+                    className="min-h-[44px] w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] pr-12 pl-3.5 text-sm text-[#0F172A] placeholder-[#64748B] transition-colors focus:border-[#2563EB] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#38BDF8]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute top-0 right-0 flex min-h-[44px] min-w-[44px] items-center justify-center text-[#A1A1AA] transition-colors hover:text-[#FAFAFA]"
+                    className="absolute top-0 right-0 flex min-h-[44px] min-w-[44px] items-center justify-center text-[#64748B] transition-colors hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                   >
                     {showPassword ? (
-                      <EyeOff className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                      <EyeOff className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     ) : (
-                      <Eye className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                      <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     )}
                   </button>
                 </div>
@@ -378,9 +414,13 @@ export default function AdminPage() {
               {loginError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-md border border-red-500/40 bg-[#09090B] p-3 text-xs text-red-300"
+                  className="flex items-start gap-2.5 rounded-lg border border-red-500/40 bg-red-50 p-3 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300"
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" strokeWidth={1.5} aria-hidden="true" />
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                   <span>{loginError}</span>
                 </div>
               )}
@@ -389,11 +429,11 @@ export default function AdminPage() {
                 type="submit"
                 disabled={loginLoading || !isFirebaseConfigured}
                 whileTap={{ scale: 0.98 }}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-[#FAFAFA] px-5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.24)] transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#38BDF8] dark:text-[#0F172A] dark:shadow-none dark:hover:bg-[#7DD3FC]"
               >
                 {loginLoading ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} aria-hidden="true" />
+                    <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
                     <span>Signing In...</span>
                   </>
                 ) : (
@@ -404,7 +444,7 @@ export default function AdminPage() {
           </div>
         </div>
 
-        <div className="mx-auto w-full max-w-[1160px] text-center font-mono text-xs text-[#71717A]">
+        <div className="mx-auto w-full max-w-[1160px] text-center font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
           Single-owner Firebase Auth • Registration disabled
         </div>
       </motion.div>
@@ -416,27 +456,27 @@ export default function AdminPage() {
     return (
       <motion.div
         {...PAGE_TRANSITION}
-        className="flex min-h-screen items-center justify-center bg-[#09090B] px-4"
+        className="flex min-h-screen items-center justify-center px-4"
       >
-        <div className="w-full max-w-md rounded-xl border border-[#27272A] bg-[#111113] p-8 text-center">
-          <ShieldAlert className="mx-auto h-8 w-8 text-red-400" strokeWidth={1.5} aria-hidden="true" />
-          <h1 className="mt-4 text-lg font-semibold text-[#FAFAFA]">
+        <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center shadow-[0_12px_30px_rgba(15,23,42,0.08)] dark:border-[#334155] dark:bg-[#1E293B] dark:shadow-none">
+          <ShieldAlert className="mx-auto h-8 w-8 text-red-600 dark:text-red-400" strokeWidth={1.75} aria-hidden="true" />
+          <h1 className="mt-4 text-lg font-bold text-[#0F172A] dark:text-[#F8FAFC]">
             Unauthorized Account
           </h1>
-          <p className="mt-2 text-sm text-[#A1A1AA]">
-            Signed in as <span className="font-mono text-[#FAFAFA]">{user.email}</span>, which does not match the portfolio owner account.
+          <p className="mt-2 text-sm text-[#475569] dark:text-[#CBD5E1]">
+            Signed in as <span className="font-mono text-[#0F172A] dark:text-[#F8FAFC]">{user.email}</span>, which does not match the portfolio owner account.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               to="/"
-              className="inline-flex min-h-[44px] items-center rounded-md border border-[#27272A] bg-[#09090B] px-4 text-sm text-[#FAFAFA] hover:border-[#3F3F46]"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm font-semibold text-[#0F172A] hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             >
               View Live Site
             </Link>
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex min-h-[44px] items-center rounded-md bg-[#FAFAFA] px-4 text-sm font-semibold text-[#09090B] hover:bg-[#E4E4E7]"
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white hover:bg-[#1D4ED8] dark:bg-[#38BDF8] dark:text-[#0F172A]"
             >
               Sign Out
             </button>
@@ -448,25 +488,27 @@ export default function AdminPage() {
 
   // Authenticated Admin Workspace
   return (
-    <motion.div {...PAGE_TRANSITION} className="min-h-screen bg-[#09090B] text-[#FAFAFA]">
+    <motion.div {...PAGE_TRANSITION} className="min-h-screen">
       {/* Sticky Admin Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-[#27272A] bg-[#09090B]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-[#F8FAFC]/90 backdrop-blur-md dark:border-[#334155] dark:bg-[#0F172A]/90">
         <div className="mx-auto flex h-16 max-w-[1160px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <Link
               to="/"
-              className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs font-medium text-[#A1A1AA] transition-colors hover:text-[#FAFAFA]"
+              className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs font-semibold text-[#475569] transition-colors hover:text-[#2563EB] dark:text-[#CBD5E1] dark:hover:text-[#38BDF8]"
             >
-              <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>View Live Site</span>
             </Link>
-            <span aria-hidden="true" className="hidden text-[#27272A] sm:inline">
+            <span aria-hidden="true" className="hidden text-[#CBD5E1] sm:inline dark:text-[#334155]">
               |
             </span>
-            <span className="hidden items-center gap-2 font-mono text-xs text-[#8E8E98] sm:inline-flex">
+            <span className="hidden items-center gap-2 font-mono text-xs text-[#64748B] sm:inline-flex dark:text-[#94A3B8]">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  isLiveSynced ? 'bg-[#22C55E]' : 'bg-[#38BDF8]'
+                  isLiveSynced
+                    ? 'bg-[#059669] dark:bg-[#34D399]'
+                    : 'bg-[#2563EB] dark:bg-[#38BDF8]'
                 }`}
                 aria-hidden="true"
               />
@@ -474,16 +516,28 @@ export default function AdminPage() {
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="hidden font-mono text-xs text-[#A1A1AA] md:inline">
+          <div className="flex items-center gap-2.5">
+            <span className="hidden font-mono text-xs text-[#475569] md:inline dark:text-[#CBD5E1]">
               {user.email}
             </span>
             <button
               type="button"
-              onClick={handleSignOut}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#27272A] bg-[#111113] px-4 text-xs font-medium text-[#FAFAFA] transition-colors hover:border-[#3F3F46] hover:bg-[#18181B]"
+              onClick={handleThemeToggle}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]"
             >
-              <LogOut className="h-4 w-4 text-[#A1A1AA]" strokeWidth={1.5} aria-hidden="true" />
+              {isDark ? (
+                <Sun className="h-4 w-4 text-[#FBBF24]" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 text-xs font-semibold text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC] dark:hover:border-[#475569]"
+            >
+              <LogOut className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" strokeWidth={1.75} aria-hidden="true" />
               <span>Sign Out</span>
             </button>
           </div>
@@ -492,12 +546,12 @@ export default function AdminPage() {
 
       <div className="mx-auto max-w-[1160px] px-4 py-10 sm:px-6 md:py-14 lg:px-8">
         {/* Page Header + Tab Switcher */}
-        <div className="flex flex-col justify-between gap-6 border-b border-[#27272A] pb-8 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-6 border-b border-[#E2E8F0] pb-8 md:flex-row md:items-end dark:border-[#334155]">
           <div>
-            <p className="font-mono text-xs font-medium tracking-wider text-[#38BDF8] uppercase">
+            <p className="font-mono text-xs font-semibold tracking-wider text-[#2563EB] uppercase dark:text-[#38BDF8]">
               Portfolio Control Plane
             </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#FAFAFA]">
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
               Admin Dashboard
             </h1>
           </div>
@@ -505,7 +559,7 @@ export default function AdminPage() {
           <div
             role="tablist"
             aria-label="Admin sections"
-            className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#27272A] bg-[#111113] p-1"
+            className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white p-1 shadow-[0_2px_8px_rgba(15,23,42,0.04)] dark:border-[#334155] dark:bg-[#1E293B]"
           >
             {ADMIN_TABS.map((tab) => {
               const Icon = tab.icon;
@@ -517,28 +571,28 @@ export default function AdminPage() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-md px-4 text-sm font-medium transition-colors ${
+                  className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors ${
                     isSelected
-                      ? 'text-[#09090B]'
-                      : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                      ? 'text-white dark:text-[#0F172A]'
+                      : 'text-[#475569] hover:text-[#0F172A] dark:text-[#CBD5E1] dark:hover:text-[#F8FAFC]'
                   }`}
                 >
                   {isSelected && (
                     <motion.span
                       layoutId="admin-tab-pill"
                       transition={{ duration: 0.25, ease: EASE_OUT }}
-                      className="absolute inset-0 rounded-md bg-[#FAFAFA]"
+                      className="absolute inset-0 rounded-lg bg-[#2563EB] dark:bg-[#38BDF8]"
                       aria-hidden="true"
                     />
                   )}
-                  <Icon className="relative z-10 h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                  <Icon className="relative z-10 h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span className="relative z-10">{tab.label}</span>
                   {tab.id === 'inbox' && unreadCount > 0 && (
                     <span
                       className={`relative z-10 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold ${
                         isSelected
-                          ? 'bg-[#09090B] text-[#FAFAFA]'
-                          : 'bg-[#38BDF8]/15 text-[#38BDF8]'
+                          ? 'bg-white/20 text-white dark:bg-[#0F172A]/20 dark:text-[#0F172A]'
+                          : 'bg-[#2563EB]/10 text-[#2563EB] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
                       }`}
                     >
                       {unreadCount}
@@ -556,13 +610,13 @@ export default function AdminPage() {
             <form
               onSubmit={handleSaveProfile}
               noValidate
-              className="rounded-xl border border-[#27272A] bg-[#111113] p-6 md:p-8 lg:col-span-7"
+              className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] md:p-8 lg:col-span-7 dark:border-[#334155] dark:bg-[#1E293B]"
             >
-              <h2 className="text-lg font-semibold text-[#FAFAFA]">
+              <h2 className="text-lg font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 Live Profile &amp; Contact Settings
               </h2>
-              <p className="mt-1 text-sm text-[#A1A1AA]">
-                Saved changes publish immediately to <code className="font-mono text-xs text-[#38BDF8]">site_settings/profile</code> across the live site.
+              <p className="mt-1 text-sm text-[#475569] dark:text-[#CBD5E1]">
+                Saved changes publish immediately to <code className="font-mono text-xs text-[#2563EB] dark:text-[#38BDF8]">site_settings/profile</code> across the live site.
               </p>
 
               <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -656,41 +710,41 @@ export default function AdminPage() {
                 />
               </div>
 
-              {/* Accessible Toast Notification */}
+              {/* Accessible Inline Status */}
               <div aria-live="polite" className="mt-5 min-h-[24px]">
                 {profileToast && (
                   <div
-                    className={`flex items-start gap-2.5 rounded-md border bg-[#09090B] p-3.5 text-sm ${
+                    className={`flex items-start gap-2.5 rounded-lg border p-3.5 text-sm ${
                       profileToast.type === 'success'
-                        ? 'border-[#22C55E]/40 text-[#FAFAFA]'
-                        : 'border-red-500/40 text-red-300'
+                        ? 'border-[#059669]/35 bg-[#ECFDF5] text-[#065F46] dark:border-[#34D399]/35 dark:bg-[#064E3B]/40 dark:text-[#D1FAE5]'
+                        : 'border-red-500/40 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300'
                     }`}
                   >
                     {profileToast.type === 'success' ? (
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#22C55E]" strokeWidth={1.5} aria-hidden="true" />
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#059669] dark:text-[#34D399]" strokeWidth={2} aria-hidden="true" />
                     ) : (
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" strokeWidth={1.5} aria-hidden="true" />
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" strokeWidth={1.75} aria-hidden="true" />
                     )}
                     <span>{profileToast.text}</span>
                   </div>
                 )}
               </div>
 
-              <div className="mt-6 flex justify-end border-t border-[#27272A] pt-5">
+              <div className="mt-6 flex justify-end border-t border-[#E2E8F0] pt-5 dark:border-[#334155]">
                 <motion.button
                   type="submit"
                   disabled={savingProfile}
                   whileTap={{ scale: 0.98 }}
-                  className="inline-flex min-h-[44px] min-w-[160px] items-center justify-center gap-2 rounded-md bg-[#FAFAFA] px-5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-[44px] min-w-[160px] items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.24)] transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#38BDF8] dark:text-[#0F172A] dark:shadow-none dark:hover:bg-[#7DD3FC]"
                 >
                   {savingProfile ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} aria-hidden="true" />
+                      <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
                       <span>Saving...</span>
                     </>
                   ) : (
                     <>
-                      <Save className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                      <Save className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>Save Changes</span>
                     </>
                   )}
@@ -700,50 +754,50 @@ export default function AdminPage() {
 
             {/* Live Preview Card */}
             <aside className="lg:col-span-5">
-              <div className="rounded-xl border border-[#27272A] bg-[#111113] p-6 md:p-8">
-                <div className="flex items-center justify-between border-b border-[#27272A] pb-4">
-                  <span className="font-mono text-xs font-medium text-[#38BDF8] uppercase">
+              <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] md:p-8 dark:border-[#334155] dark:bg-[#1E293B]">
+                <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4 dark:border-[#334155]">
+                  <span className="font-mono text-xs font-semibold text-[#2563EB] uppercase dark:text-[#38BDF8]">
                     Live Contact Preview
                   </span>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#A1A1AA]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#059669] dark:text-[#34D399]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#059669] dark:bg-[#34D399]" aria-hidden="true" />
                     PREVIEW
                   </span>
                 </div>
 
                 <div className="mt-5">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#27272A] bg-[#09090B] px-3 py-1">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
-                    <span className="font-mono text-[11px] text-[#A1A1AA]">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 dark:border-[#334155] dark:bg-[#0F172A]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#059669] dark:bg-[#34D399]" aria-hidden="true" />
+                    <span className="font-mono text-[11px] text-[#475569] dark:text-[#CBD5E1]">
                       {formProfile.availability || 'Availability status'}
                     </span>
                   </div>
 
-                  <h3 className="mt-4 text-xl font-bold text-[#FAFAFA]">
+                  <h3 className="mt-4 text-xl font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     {formProfile.fullName || 'Full Name'}
                   </h3>
-                  <p className="mt-1 font-mono text-xs text-[#38BDF8]">
+                  <p className="mt-1 font-mono text-xs text-[#2563EB] dark:text-[#38BDF8]">
                     {formProfile.headline || 'Headline'}
                   </p>
-                  <p className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs text-[#8E8E98]">
-                    <MapPin className="h-3.5 w-3.5 text-[#38BDF8]" strokeWidth={1.5} aria-hidden="true" />
+                  <p className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    <MapPin className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#38BDF8]" strokeWidth={1.75} aria-hidden="true" />
                     <span>{formProfile.location || 'Location'}</span>
                   </p>
                 </div>
 
-                <div className="mt-6 space-y-2.5 border-t border-[#27272A] pt-5">
+                <div className="mt-6 space-y-2.5 border-t border-[#E2E8F0] pt-5 dark:border-[#334155]">
                   <a
                     href={`mailto:${formProfile.email}`}
-                    className="flex min-h-[44px] items-center gap-2.5 rounded-md border border-[#27272A] bg-[#09090B] px-3.5 font-mono text-xs text-[#FAFAFA] transition-colors hover:border-[#3F3F46]"
+                    className="flex min-h-[44px] items-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 font-mono text-xs text-[#0F172A] transition-colors hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#475569]"
                   >
-                    <Mail className="h-4 w-4 shrink-0 text-[#38BDF8]" strokeWidth={1.5} aria-hidden="true" />
+                    <Mail className="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#38BDF8]" strokeWidth={1.75} aria-hidden="true" />
                     <span className="truncate">{formProfile.email}</span>
                   </a>
                   <a
                     href={previewTelHref}
-                    className="flex min-h-[44px] items-center gap-2.5 rounded-md border border-[#27272A] bg-[#09090B] px-3.5 font-mono text-xs text-[#FAFAFA] transition-colors hover:border-[#3F3F46]"
+                    className="flex min-h-[44px] items-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 font-mono text-xs text-[#0F172A] transition-colors hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#475569]"
                   >
-                    <Phone className="h-4 w-4 shrink-0 text-[#38BDF8]" strokeWidth={1.5} aria-hidden="true" />
+                    <Phone className="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#38BDF8]" strokeWidth={1.75} aria-hidden="true" />
                     <span>{formProfile.phone}</span>
                   </a>
                   <div className="grid grid-cols-2 gap-2.5">
@@ -751,18 +805,18 @@ export default function AdminPage() {
                       href={formProfile.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex min-h-[44px] items-center gap-2 rounded-md border border-[#27272A] bg-[#09090B] px-3 font-mono text-xs text-[#A1A1AA] transition-colors hover:border-[#3F3F46] hover:text-[#FAFAFA]"
+                      className="flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 font-mono text-xs text-[#475569] transition-colors hover:border-[#CBD5E1] hover:text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1] dark:hover:border-[#475569] dark:hover:text-[#F8FAFC]"
                     >
-                      <Github className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                      <Github className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span className="truncate">/{previewGithubHandle}</span>
                     </a>
                     <a
                       href={formProfile.linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex min-h-[44px] items-center gap-2 rounded-md border border-[#27272A] bg-[#09090B] px-3 font-mono text-xs text-[#A1A1AA] transition-colors hover:border-[#3F3F46] hover:text-[#FAFAFA]"
+                      className="flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 font-mono text-xs text-[#475569] transition-colors hover:border-[#CBD5E1] hover:text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1] dark:hover:border-[#475569] dark:hover:text-[#F8FAFC]"
                     >
-                      <Linkedin className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                      <Linkedin className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span>LinkedIn</span>
                     </a>
                   </div>
@@ -778,27 +832,27 @@ export default function AdminPage() {
             {inboxError && (
               <div
                 role="alert"
-                className="mb-6 flex items-start gap-2.5 rounded-md border border-red-500/40 bg-[#111113] p-4 text-sm text-red-300"
+                className="mb-6 flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" strokeWidth={1.5} aria-hidden="true" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" strokeWidth={1.75} aria-hidden="true" />
                 <span>{inboxError}</span>
               </div>
             )}
 
             {inboxLoading ? (
-              <div className="flex items-center justify-center rounded-xl border border-[#27272A] bg-[#111113] py-16">
-                <div className="flex items-center gap-2.5 font-mono text-sm text-[#A1A1AA]">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#38BDF8]" aria-hidden="true" />
+              <div className="flex items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white py-16 dark:border-[#334155] dark:bg-[#1E293B]">
+                <div className="flex items-center gap-2.5 font-mono text-sm text-[#475569] dark:text-[#CBD5E1]">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#2563EB] dark:text-[#38BDF8]" aria-hidden="true" />
                   <span>Loading contact messages...</span>
                 </div>
               </div>
             ) : messages.length === 0 ? (
-              <div className="rounded-xl border border-[#27272A] bg-[#111113] p-12 text-center">
-                <Inbox className="mx-auto h-8 w-8 text-[#71717A]" strokeWidth={1.5} aria-hidden="true" />
-                <h2 className="mt-4 text-base font-semibold text-[#FAFAFA]">
+              <div className="rounded-2xl border border-[#E2E8F0] bg-white p-12 text-center shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:border-[#334155] dark:bg-[#1E293B]">
+                <Inbox className="mx-auto h-8 w-8 text-[#64748B] dark:text-[#94A3B8]" strokeWidth={1.75} aria-hidden="true" />
+                <h2 className="mt-4 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   No contact submissions yet
                 </h2>
-                <p className="mt-1 text-sm text-[#A1A1AA]">
+                <p className="mt-1 text-sm text-[#475569] dark:text-[#CBD5E1]">
                   Messages submitted from the portfolio contact form will appear here in real time.
                 </p>
               </div>
@@ -812,41 +866,43 @@ export default function AdminPage() {
                   return (
                     <article
                       key={msg.id}
-                      className={`rounded-xl border bg-[#111113] p-6 transition-colors ${
-                        isUnread ? 'border-[#38BDF8]/40' : 'border-[#27272A]'
+                      className={`rounded-2xl border bg-white p-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-colors dark:bg-[#1E293B] ${
+                        isUnread
+                          ? 'border-[#2563EB]/45 dark:border-[#38BDF8]/45'
+                          : 'border-[#E2E8F0] dark:border-[#334155]'
                       }`}
                     >
                       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                         <div>
                           <div className="flex flex-wrap items-center gap-2.5">
-                            <h2 className="text-base font-semibold text-[#FAFAFA]">
+                            <h2 className="text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               {msg.name}
                             </h2>
                             <span
-                              className={`rounded border px-2 py-0.5 font-mono text-[11px] font-medium ${
+                              className={`rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold ${
                                 isUnread
-                                  ? 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]'
-                                  : 'border-[#27272A] bg-[#09090B] text-[#8E8E98]'
+                                  ? 'border-[#2563EB]/30 bg-[#2563EB]/10 text-[#2563EB] dark:border-[#38BDF8]/30 dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
+                                  : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]'
                               }`}
                             >
                               {status}
                             </span>
-                            <span className="rounded border border-[#27272A] bg-[#09090B] px-2.5 py-0.5 font-mono text-[11px] text-[#A1A1AA]">
+                            <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[11px] text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1]">
                               {msg.inquiryType}
                             </span>
                           </div>
 
-                          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#A1A1AA]">
+                          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#475569] dark:text-[#CBD5E1]">
                             <a
                               href={`mailto:${msg.email}?subject=${encodeURIComponent(
                                 `Re: ${msg.inquiryType} — ${profile.fullName}`
                               )}`}
-                              className="inline-flex items-center gap-1.5 text-[#38BDF8] underline decoration-[#38BDF8]/40 underline-offset-4 hover:decoration-[#38BDF8]"
+                              className="inline-flex items-center gap-1.5 text-[#2563EB] underline decoration-[#2563EB]/35 underline-offset-4 hover:decoration-[#2563EB] dark:text-[#38BDF8] dark:decoration-[#38BDF8]/40 dark:hover:decoration-[#38BDF8]"
                             >
-                              <Mail className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                              <Mail className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                               <span>{msg.email}</span>
                             </a>
-                            <span className="text-[#71717A]">
+                            <span className="text-[#64748B] dark:text-[#94A3B8]">
                               {formatTimestamp(msg.createdAt)}
                             </span>
                           </div>
@@ -857,12 +913,12 @@ export default function AdminPage() {
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleToggleStatus(msg)}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#27272A] bg-[#09090B] px-3.5 text-xs font-medium text-[#FAFAFA] transition-colors hover:border-[#3F3F46] hover:bg-[#18181B] disabled:opacity-60"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#CBD5E1] hover:bg-white disabled:opacity-60 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#475569]"
                           >
                             {isBusy ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                             ) : (
-                              <Check className="h-3.5 w-3.5 text-[#38BDF8]" strokeWidth={1.5} aria-hidden="true" />
+                              <Check className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#38BDF8]" strokeWidth={2} aria-hidden="true" />
                             )}
                             <span>
                               {isUnread ? 'Mark as Read' : 'Mark as Unread'}
@@ -873,15 +929,15 @@ export default function AdminPage() {
                             type="button"
                             onClick={() => setDeleteTarget(msg)}
                             aria-label={`Delete message from ${msg.name}`}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#27272A] bg-[#09090B] px-3.5 text-xs font-medium text-red-300 transition-colors hover:border-red-500/50 hover:bg-red-500/10"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3.5 text-xs font-semibold text-red-700 transition-colors hover:border-red-300 hover:bg-red-100 dark:border-red-500/35 dark:bg-red-950/30 dark:text-red-300 dark:hover:border-red-500/60"
                           >
-                            <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                            <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                             <span>Delete</span>
                           </button>
                         </div>
                       </div>
 
-                      <p className="mt-4 whitespace-pre-line rounded-lg border border-[#27272A] bg-[#09090B] p-4 text-sm leading-relaxed text-[#A1A1AA]">
+                      <p className="mt-4 whitespace-pre-line rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm leading-[1.65] text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1]">
                         {msg.message}
                       </p>
                     </article>
@@ -900,7 +956,7 @@ export default function AdminPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-4 backdrop-blur-xs dark:bg-black/75"
           >
             <motion.div
               role="dialog"
@@ -910,17 +966,17 @@ export default function AdminPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
               transition={{ duration: 0.2, ease: EASE_OUT }}
-              className="w-full max-w-md rounded-xl border border-[#27272A] bg-[#111113] p-6"
+              className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_24px_60px_rgba(15,23,42,0.2)] dark:border-[#334155] dark:bg-[#1E293B]"
             >
               <h2
                 id="delete-modal-title"
-                className="text-lg font-semibold text-[#FAFAFA]"
+                className="text-lg font-bold text-[#0F172A] dark:text-[#F8FAFC]"
               >
                 Delete Contact Message?
               </h2>
-              <p className="mt-2 text-sm text-[#A1A1AA]">
+              <p className="mt-2 text-sm text-[#475569] dark:text-[#CBD5E1]">
                 This will permanently remove the inquiry from{' '}
-                <span className="font-semibold text-[#FAFAFA]">
+                <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                   {deleteTarget.name}
                 </span>{' '}
                 (<span className="font-mono text-xs">{deleteTarget.email}</span>).
@@ -932,7 +988,7 @@ export default function AdminPage() {
                   type="button"
                   disabled={deleting}
                   onClick={() => setDeleteTarget(null)}
-                  className="inline-flex min-h-[44px] items-center rounded-md border border-[#27272A] bg-[#09090B] px-4 text-sm font-medium text-[#FAFAFA] transition-colors hover:border-[#3F3F46] hover:bg-[#18181B]"
+                  className="inline-flex min-h-[44px] items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                 >
                   Cancel
                 </button>
@@ -940,7 +996,7 @@ export default function AdminPage() {
                   type="button"
                   disabled={deleting}
                   onClick={handleConfirmDelete}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-red-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-600 disabled:opacity-60"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-60"
                 >
                   {deleting ? (
                     <>
@@ -972,7 +1028,10 @@ function ProfileInput({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-[#FAFAFA]">
+      <label
+        htmlFor={id}
+        className="block text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]"
+      >
         {label}
       </label>
       <input
@@ -984,14 +1043,18 @@ function ProfileInput({
         onBlur={onBlur}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`mt-2 min-h-[44px] w-full rounded-md border bg-[#09090B] px-3.5 text-sm text-[#FAFAFA] placeholder-[#71717A] transition-colors focus:outline-none ${
+        className={`mt-2 min-h-[44px] w-full rounded-lg border bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder-[#64748B] transition-colors focus:outline-none dark:bg-[#0F172A] dark:text-[#F8FAFC] ${
           error
-            ? 'border-red-500/80 focus:border-red-400'
-            : 'border-[#27272A] focus:border-[#38BDF8]'
+            ? 'border-red-500 focus:border-red-500'
+            : 'border-[#E2E8F0] focus:border-[#2563EB] dark:border-[#334155] dark:focus:border-[#38BDF8]'
         }`}
       />
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs text-red-400">
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="mt-1.5 text-xs text-red-600 dark:text-red-400"
+        >
           {error}
         </p>
       )}

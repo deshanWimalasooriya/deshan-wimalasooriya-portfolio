@@ -10,13 +10,13 @@ export default function Footer() {
   };
 
   return (
-    <footer className="no-print border-t border-[#27272A] bg-[#09090B]">
+    <footer className="no-print border-t border-[#E2E8F0] bg-white/80 backdrop-blur-sm dark:border-[#334155] dark:bg-[#0F172A]/90">
       <div className="mx-auto flex max-w-[1160px] flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#71717A]">
-          <span className="font-mono text-[#A1A1AA]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#475569] dark:text-[#CBD5E1]">
+          <span className="font-mono font-medium text-[#0F172A] dark:text-[#F8FAFC]">
             © 2026 {profile.fullName}
           </span>
-          <span aria-hidden="true" className="text-[#27272A]">
+          <span aria-hidden="true" className="text-[#CBD5E1] dark:text-[#334155]">
             •
           </span>
           <span>Built with React &amp; Firebase</span>
@@ -25,23 +25,23 @@ export default function Footer() {
         <div className="flex items-center gap-2">
           <Link
             to="/cv"
-            className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm text-[#A1A1AA] transition-colors hover:text-[#FAFAFA]"
+            className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#475569] transition-colors hover:text-[#0F172A] dark:text-[#CBD5E1] dark:hover:text-[#F8FAFC]"
           >
             Resume / CV
           </Link>
           <Link
             to="/admin"
-            className="inline-flex min-h-[44px] items-center rounded-md px-3 font-mono text-xs text-[#71717A] transition-colors hover:text-[#A1A1AA]"
+            className="inline-flex min-h-[44px] items-center rounded-lg px-3 font-mono text-xs text-[#64748B] transition-colors hover:text-[#2563EB] dark:text-[#94A3B8] dark:hover:text-[#38BDF8]"
           >
             Admin
           </Link>
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#27272A] bg-[#111113] px-3.5 text-sm font-medium text-[#A1A1AA] transition-colors hover:border-[#3F3F46] hover:bg-[#18181B] hover:text-[#FAFAFA]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#CBD5E1] hover:bg-white dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC] dark:hover:border-[#475569]"
           >
             <span>Back to Top</span>
-            <ArrowUp className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            <ArrowUp className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       </div>
