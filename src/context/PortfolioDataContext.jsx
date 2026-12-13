@@ -9,6 +9,7 @@ import {
   subscribeToCollection,
   subscribeToProfileSettings,
 } from '../lib/firebase';
+import { getProjectImages } from '../lib/projectMedia';
 
 const PortfolioDataContext = createContext({
   profile: DEFAULT_PROFILE,
@@ -77,6 +78,16 @@ function normalizeImageField(item) {
   };
 }
 
+function normalizeProjectItem(item) {
+  if (!item || typeof item !== 'object') return item;
+  const images = getProjectImages(item);
+  return {
+    ...item,
+    images,
+    imageUrl: images[0] || '',
+  };
+}
+
 function toMillis(ts) {
   if (!ts) return 0;
   if (typeof ts.toMillis === 'function') return ts.toMillis();
@@ -123,7 +134,7 @@ export function PortfolioDataProvider({ children }) {
       'projects',
       (items) =>
         setRemoteProjects(
-          sortByOrderThenNewest(items.map(normalizeImageField))
+          sortByOrderThenNewest(items.map(normalizeProjectItem))
         ),
       () => setRemoteProjects([])
     );
@@ -170,7 +181,9 @@ export function PortfolioDataProvider({ children }) {
       : 0;
 
     const projects =
-      rawProjectsCount > 0 ? remoteProjects : STARTER_PROJECTS;
+      rawProjectsCount > 0
+        ? remoteProjects
+        : STARTER_PROJECTS.map(normalizeProjectItem);
     const gigs = rawGigsCount > 0 ? remoteGigs : STARTER_GIGS;
     const certificates =
       rawCertificatesCount > 0 ? remoteCertificates : STARTER_CERTIFICATES;

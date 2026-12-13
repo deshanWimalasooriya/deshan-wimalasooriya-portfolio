@@ -1,18 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Cpu,
   ExternalLink,
   Github,
   Layers,
+  X,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
+import ProjectImageCarousel from '../components/ProjectImageCarousel';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { EASE_OUT, PAGE_TRANSITION } from '../lib/motion';
+import { getProjectImages } from '../lib/projectMedia';
 import NotFoundPage from './NotFoundPage';
 
 export default function ProjectCaseStudyPage() {
@@ -25,6 +30,8 @@ export default function ProjectCaseStudyPage() {
     projects.length > 0
       ? projects[(Math.max(currentIndex, 0) + 1) % projects.length]
       : null;
+
+  const projectImages = useMemo(() => getProjectImages(project), [project]);
 
   const groupedTiers = useMemo(() => {
     if (!project) return [];
@@ -58,16 +65,33 @@ export default function ProjectCaseStudyPage() {
   }, [project]);
 
   const [selectedNodeKey, setSelectedNodeKey] = useState('');
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
 
   useEffect(() => {
-    setHeroImgFailed(false);
-    if (groupedTiers[0]?.nodes?.[0]) {
-      setSelectedNodeKey(`${groupedTiers[0].layer}::${groupedTiers[0].nodes[0].name}`);
-    } else {
-      setSelectedNodeKey('');
-    }
-  }, [groupedTiers]);
+    setLightboxIndex(null);
+    setSelectedNodeKey('');
+  }, [slug]);
+
+  // Lightbox keyboard navigation (Left / Right / Escape)
+  useEffect(() => {
+    if (lightboxIndex === null || projectImages.length === 0) return;
+    const total = projectImages.length;
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setLightboxIndex(null);
+      } else if (e.key === 'ArrowLeft' && total > 1) {
+        e.preventDefault();
+        setLightboxIndex((prev) => (prev - 1 + total) % total);
+      } else if (e.key === 'ArrowRight' && total > 1) {
+        e.preventDefault();
+        setLightboxIndex((prev) => (prev + 1) % total);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIndex, projectImages.length]);
 
   if (!project) {
     return <NotFoundPage />;
@@ -139,17 +163,6 @@ export default function ProjectCaseStudyPage() {
             {project.summary}
           </p>
 
-          {(project.imageUrl || project.image || project.coverImage) && !heroImgFailed && (
-            <div className="mt-8 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:border-[#334155] dark:bg-[#1E293B]">
-              <img
-                src={(project.imageUrl || project.image || project.coverImage).trim()}
-                alt={`${project.title} cover`}
-                onError={() => setHeroImgFailed(true)}
-                className="max-h-[420px] w-full object-cover"
-              />
-            </div>
-          )}
-
           <div className="mt-6 flex flex-wrap gap-2">
             {(project.techStack || []).map((tech) => (
               <span
@@ -189,6 +202,31 @@ export default function ProjectCaseStudyPage() {
             </div>
           )}
         </header>
+
+        {/* Project Gallery (when >= 1 uploaded photo exists) */}
+        {projectImages.length > 0 && (
+          <section aria-labelledby="gallery-heading" className="mt-12">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <h2
+                id="gallery-heading"
+                className="font-mono text-xs font-semibold tracking-wider text-[#2563EB] uppercase dark:text-[#38BDF8]"
+              >
+                Project Gallery
+              </h2>
+              <span className="font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
+                Click image to expand • Use ← / → arrow keys
+              </span>
+            </div>
+
+            <ProjectImageCarousel
+              images={projectImages}
+              title={project.title}
+              variant="detail"
+              disableKeyboard={lightboxIndex !== null}
+              onOpenLightbox={(idx) => setLightboxIndex(idx)}
+            />
+          </section>
+        )}
 
         {/* Case Study Sections */}
         <div className="mt-14 space-y-16">
@@ -402,6 +440,88 @@ export default function ProjectCaseStudyPage() {
           </nav>
         )}
       </article>
+
+      {/* Fullscreen Lightbox Modal */}
+      <AnimatePresence>
+        {lightboxIndex !== null && projectImages.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxIndex(null)}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0F172A]/85 p-4 backdrop-blur-xs dark:bg-black/90"
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${project.title} fullscreen gallery`}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.2, ease: EASE_OUT }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#334155] bg-[#0F172A] shadow-2xl"
+            >
+              <div className="flex items-center justify-between gap-4 border-b border-[#1E293B] px-5 py-3.5 text-[#F8FAFC]">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="rounded bg-[#1E293B] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#38BDF8]">
+                    {lightboxIndex + 1} / {projectImages.length}
+                  </span>
+                  <p className="truncate text-sm font-semibold">{project.title}</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(null)}
+                  aria-label="Close fullscreen lightbox"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#334155] bg-[#1E293B] text-[#CBD5E1] transition-colors hover:text-white"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="relative flex flex-1 items-center justify-center bg-[#090D16] p-4 sm:p-6">
+                <img
+                  src={projectImages[lightboxIndex]}
+                  alt={`${project.title} — fullscreen screenshot ${lightboxIndex + 1}`}
+                  className="max-h-[75vh] w-full object-contain"
+                />
+
+                {projectImages.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxIndex(
+                          (prev) =>
+                            (prev - 1 + projectImages.length) %
+                            projectImages.length
+                        )
+                      }
+                      aria-label="Previous image"
+                      className="absolute top-1/2 left-4 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#334155] bg-[#1E293B]/90 text-white shadow-lg transition-colors hover:bg-[#334155]"
+                    >
+                      <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxIndex(
+                          (prev) => (prev + 1) % projectImages.length
+                        )
+                      }
+                      aria-label="Next image"
+                      className="absolute top-1/2 right-4 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#334155] bg-[#1E293B]/90 text-white shadow-lg transition-colors hover:bg-[#334155]"
+                    >
+                      <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  </>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

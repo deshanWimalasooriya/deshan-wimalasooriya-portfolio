@@ -1,9 +1,18 @@
 import { useState } from 'react';
-import { Edit3, ExternalLink, Loader2, Plus, Star, Trash2 } from 'lucide-react';
+import {
+  Edit3,
+  ExternalLink,
+  Images,
+  Loader2,
+  Plus,
+  Star,
+  Trash2,
+} from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { PROJECT_CATEGORIES, STARTER_PROJECTS } from '../../data/projects';
 import { deleteCollectionItem, saveCmsItem } from '../../lib/firebase';
-import ImageUploader from '../ImageUploader';
+import { getProjectImages } from '../../lib/projectMedia';
+import MultiImageUploader from '../MultiImageUploader';
 import {
   AdminFormModal,
   AdminInput,
@@ -22,7 +31,7 @@ const EMPTY_PROJECT = {
   solution: '',
   outcomesText: '',
   techStackText: '',
-  imageUrl: '',
+  images: [],
   liveUrl: '',
   githubUrl: '',
   featured: true,
@@ -60,7 +69,7 @@ export default function AdminProjectsTab({ projects, hasRemoteProjects }) {
         .map((o) => (typeof o === 'string' ? o : `${o.metric} — ${o.label}`))
         .join('\n'),
       techStackText: (proj.techStack || []).join(', '),
-      imageUrl: proj.imageUrl || '',
+      images: getProjectImages(proj),
       liveUrl: proj.liveUrl || '',
       githubUrl: proj.githubUrl || '',
       featured: Boolean(proj.featured),
@@ -85,6 +94,10 @@ export default function AdminProjectsTab({ projects, hasRemoteProjects }) {
       return;
     }
 
+    const cleanImages = (form.images || [])
+      .filter((u) => typeof u === 'string' && u.trim().length > 0)
+      .map((u) => u.trim());
+
     const payload = {
       title: form.title.trim(),
       slug: slugify(form.slug || form.title),
@@ -94,7 +107,8 @@ export default function AdminProjectsTab({ projects, hasRemoteProjects }) {
       solution: form.solution.trim(),
       outcomes: parseLineList(form.outcomesText),
       techStack: parseCommaList(form.techStackText),
-      imageUrl: form.imageUrl.trim(),
+      images: cleanImages,
+      imageUrl: cleanImages[0] || '',
       liveUrl: form.liveUrl.trim(),
       githubUrl: form.githubUrl.trim(),
       featured: Boolean(form.featured),
@@ -160,46 +174,71 @@ export default function AdminProjectsTab({ projects, hasRemoteProjects }) {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {projects.map((proj) => {
           const isStarter = String(proj.id).startsWith('starter-');
+          const projImages = getProjectImages(proj);
+          const coverUrl = projImages[0] || '';
+
           return (
             <article
               key={proj.id || proj.slug}
-              className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:border-[#334155] dark:bg-[#1E293B]"
+              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:border-[#334155] dark:bg-[#1E293B]"
             >
               <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#38BDF8]">
-                      {proj.category}
+                {coverUrl && (
+                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#0F172A]">
+                    <img
+                      src={coverUrl}
+                      alt={proj.title}
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-white/95 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0F172A] shadow-sm dark:border-[#334155] dark:bg-[#0F172A]/95 dark:text-[#F8FAFC]">
+                      <Images className="h-3 w-3 text-[#2563EB] dark:text-[#38BDF8]" aria-hidden="true" />
+                      {projImages.length}{' '}
+                      {projImages.length === 1 ? 'photo' : 'photos'}
                     </span>
-                    {proj.featured && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#D97706] dark:text-[#FBBF24]">
-                        <Star className="h-3 w-3 fill-current" aria-hidden="true" />
-                        Featured
-                      </span>
-                    )}
-                    {isStarter && (
-                      <span className="rounded bg-[#F1F5F9] px-2 py-0.5 font-mono text-[10px] text-[#64748B] dark:bg-[#0F172A] dark:text-[#94A3B8]">
-                        Starter
-                      </span>
-                    )}
                   </div>
-                  <span className="font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
-                    #{proj.order ?? '-'}
-                  </span>
-                </div>
+                )}
 
-                <h3 className="mt-3 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {proj.title}
-                </h3>
-                <p className="mt-1 font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
-                  /projects/{proj.slug}
-                </p>
-                <p className="mt-2 line-clamp-2 text-sm text-[#475569] dark:text-[#CBD5E1]">
-                  {proj.summary}
-                </p>
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#38BDF8]">
+                        {proj.category}
+                      </span>
+                      {proj.featured && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#D97706] dark:text-[#FBBF24]">
+                          <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+                          Featured
+                        </span>
+                      )}
+                      {!coverUrl && (
+                        <span className="inline-flex items-center gap-1 rounded bg-[#F1F5F9] px-2 py-0.5 font-mono text-[10px] text-[#64748B] dark:bg-[#0F172A] dark:text-[#94A3B8]">
+                          0 photos
+                        </span>
+                      )}
+                      {isStarter && (
+                        <span className="rounded bg-[#F1F5F9] px-2 py-0.5 font-mono text-[10px] text-[#64748B] dark:bg-[#0F172A] dark:text-[#94A3B8]">
+                          Starter
+                        </span>
+                      )}
+                    </div>
+                    <span className="font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      #{proj.order ?? '-'}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                    {proj.title}
+                  </h3>
+                  <p className="mt-1 font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    /projects/{proj.slug}
+                  </p>
+                  <p className="mt-2 line-clamp-2 text-sm text-[#475569] dark:text-[#CBD5E1]">
+                    {proj.summary}
+                  </p>
+                </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-4 dark:border-[#334155]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] px-5 py-3.5 dark:border-[#334155]">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -349,10 +388,12 @@ export default function AdminProjectsTab({ projects, hasRemoteProjects }) {
             }
           />
 
-          <ImageUploader
-            label="Project Cover Image"
-            value={form.imageUrl}
-            onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
+          <MultiImageUploader
+            label="Project Photos & Screenshots"
+            images={form.images}
+            onChange={(nextImages) =>
+              setForm((prev) => ({ ...prev, images: nextImages }))
+            }
           />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

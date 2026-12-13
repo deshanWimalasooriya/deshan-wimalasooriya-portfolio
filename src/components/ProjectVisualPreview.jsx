@@ -1,30 +1,17 @@
-import { useEffect, useState } from 'react';
 import { CheckCircle2, Code2, Lock, MapPin } from 'lucide-react';
+import { getProjectImages } from '../lib/projectMedia';
+import ProjectImageCarousel from './ProjectImageCarousel';
 
 export function ProjectVisualPreview({ project }) {
-  const [imgFailed, setImgFailed] = useState(false);
-  const imageUrl = (
-    project?.imageUrl ||
-    project?.image ||
-    project?.coverImage ||
-    ''
-  ).trim();
+  const images = getProjectImages(project);
 
-  useEffect(() => {
-    setImgFailed(false);
-  }, [imageUrl]);
-
-  if (imageUrl && !imgFailed) {
+  if (images.length > 0) {
     return (
-      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#0F172A]">
-        <img
-          src={imageUrl}
-          alt={`${project.title} preview`}
-          loading="lazy"
-          onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-        />
-      </div>
+      <ProjectImageCarousel
+        images={images}
+        title={project.title}
+        variant="card"
+      />
     );
   }
 
