@@ -12,6 +12,7 @@ import {
 import { Link } from 'react-router-dom';
 import GigVisualHeader from '../components/GigVisualHeader';
 import Hero from '../components/Hero';
+import PageSEO from '../components/PageSEO';
 import PipelineSimulator from '../components/PipelineSimulator';
 import { ProjectVisualPreview } from '../components/ProjectVisualPreview';
 import { usePortfolioData } from '../context/PortfolioDataContext';
@@ -34,6 +35,11 @@ export default function HomePage() {
 
   return (
     <motion.div {...PAGE_TRANSITION}>
+      <PageSEO
+        title="Deshan Wimalasooriya | DevOps, Full-Stack & Flutter Portfolio"
+        description="Official portfolio of Deshan Wimalasooriya — Computer Engineering undergraduate in Sri Lanka specializing in DevOps, CI/CD pipelines, full-stack React web systems, and Flutter mobile apps."
+        path="/"
+      />
       <Hero />
 
       {/* Unified 4-Column Quick Impact Stats Strip */}

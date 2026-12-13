@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowLeft, Download, ExternalLink, Printer } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import PageSEO from '../components/PageSEO';
 import ProfileAvatar from '../components/ProfileAvatar';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { PROFILE, extractGithubHandle } from '../data/profile';
@@ -17,6 +18,11 @@ export default function CvPage() {
 
   return (
     <motion.div {...PAGE_TRANSITION}>
+      <PageSEO
+        title="Resume / CV | Deshan Wimalasooriya"
+        description="Curriculum Vitae of Deshan Wimalasooriya — Computer Engineering undergraduate, DevOps engineer, and Flutter & full-stack developer."
+        path="/cv"
+      />
       {/* Sticky Top Action Bar */}
       <div className="no-print sticky top-16 z-30 border-b border-[#E2E8F0] bg-[#F8FAFC]/90 backdrop-blur-md dark:border-[#334155] dark:bg-[#0B1120]/90">
         <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">

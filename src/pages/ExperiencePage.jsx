@@ -9,6 +9,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { usePortfolioData } from '../context/PortfolioDataContext';
+import PageSEO from '../components/PageSEO';
 import { EXPERIENCE_TYPES } from '../data/experiences';
 import { getPrimaryImage } from '../lib/media';
 import { EASE_OUT, PAGE_TRANSITION } from '../lib/motion';
@@ -70,6 +71,11 @@ export default function ExperiencePage() {
       {...PAGE_TRANSITION}
       className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 md:py-18 lg:px-8"
     >
+      <PageSEO
+        title="Experience & Positions | Deshan Wimalasooriya"
+        description="Engineering leadership, software development, freelance Flutter delivery, and Computer Engineering education timeline of Deshan Wimalasooriya."
+        path="/experience"
+      />
       {/* Page Header */}
       <header className="border-b border-[#E2E8F0] pb-10 dark:border-[#334155]">
         <p className="font-mono text-xs font-semibold tracking-wider text-[#2563EB] uppercase dark:text-[#38BDF8]">

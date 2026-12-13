@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import GigVisualHeader from '../components/GigVisualHeader';
+import PageSEO from '../components/PageSEO';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { GIG_CATEGORIES } from '../data/gigs';
 import { EASE_OUT, PAGE_TRANSITION } from '../lib/motion';
@@ -40,6 +41,11 @@ export default function GigsPage() {
       {...PAGE_TRANSITION}
       className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 md:py-18 lg:px-8"
     >
+      <PageSEO
+        title="Flutter Fiverr Gigs & Freelance Services | Deshan Wimalasooriya"
+        description="Hire Deshan Wimalasooriya on Fiverr for custom Flutter mobile apps, Figma-to-Flutter UI engineering, and Firebase integration & debugging."
+        path="/gigs"
+      />
       {/* Header */}
       <header className="border-b border-[#E2E8F0] pb-10 dark:border-[#334155]">
         <div className="inline-flex items-center gap-2 rounded-full border border-[#059669]/30 bg-[#059669]/10 px-3 py-1 font-mono text-xs font-semibold text-[#059669] dark:border-[#34D399]/30 dark:text-[#34D399]">

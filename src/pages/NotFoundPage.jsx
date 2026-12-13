@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Terminal } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import PageSEO from '../components/PageSEO';
 import { PAGE_TRANSITION } from '../lib/motion';
 
 export default function NotFoundPage() {
@@ -9,6 +10,12 @@ export default function NotFoundPage() {
       {...PAGE_TRANSITION}
       className="mx-auto flex min-h-[70vh] max-w-[1160px] items-center justify-center px-4 py-24 sm:px-6 lg:px-8"
     >
+      <PageSEO
+        title="Page Not Found | Deshan Wimalasooriya"
+        description="The requested page could not be found on Deshan Wimalasooriya's portfolio."
+        path="/404"
+        robots="noindex, nofollow"
+      />
       <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-8 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:border-[#334155] dark:bg-[#1E293B] dark:shadow-none">
         <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-4 dark:border-[#334155]">
           <Terminal className="h-4 w-4 text-[#2563EB] dark:text-[#38BDF8]" strokeWidth={1.75} aria-hidden="true" />

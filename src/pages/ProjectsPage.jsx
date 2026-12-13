@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ExternalLink, Github, Search, Star, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import PageSEO from '../components/PageSEO';
 import { ProjectVisualPreview } from '../components/ProjectVisualPreview';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { PROJECT_CATEGORIES } from '../data/projects';
@@ -64,6 +65,11 @@ export default function ProjectsPage() {
       {...PAGE_TRANSITION}
       className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 md:py-18 lg:px-8"
     >
+      <PageSEO
+        title="Projects | Deshan Wimalasooriya"
+        description="Production web portals, cross-platform Flutter apps, concurrent REST architectures, and automated OpenShift/Tekton CI/CD pipelines built by Deshan Wimalasooriya."
+        path="/projects"
+      />
       {/* Page Header */}
       <header className="pb-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

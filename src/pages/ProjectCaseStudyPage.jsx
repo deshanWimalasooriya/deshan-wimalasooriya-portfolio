@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
+import PageSEO from '../components/PageSEO';
 import ProjectImageCarousel from '../components/ProjectImageCarousel';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { getItemImages } from '../lib/media';
@@ -114,6 +115,14 @@ export default function ProjectCaseStudyPage() {
 
   return (
     <motion.div {...PAGE_TRANSITION}>
+      <PageSEO
+        title={`${project.title} — Case Study | Deshan Wimalasooriya`}
+        description={
+          project.summary ||
+          `Technical case study and system architecture for ${project.title} by Deshan Wimalasooriya.`
+        }
+        path={`/projects/${project.slug}`}
+      />
       {/* Sticky Top Breadcrumb */}
       <div className="sticky top-16 z-30 border-b border-[#E2E8F0] bg-[#F8FAFC]/90 backdrop-blur-md dark:border-[#334155] dark:bg-[#0B1120]/90">
         <div className="mx-auto flex h-12 max-w-[1160px] items-center justify-between px-4 sm:px-6 lg:px-8">

@@ -20,6 +20,7 @@ import {
   UserCog,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import PageSEO from '../components/PageSEO';
 import AdminCertificatesTab from '../components/admin/AdminCertificatesTab';
 import AdminExperiencesTab from '../components/admin/AdminExperiencesTab';
 import AdminGigsTab from '../components/admin/AdminGigsTab';
@@ -54,7 +55,7 @@ const ADMIN_TABS = [
   { id: 'inbox', label: 'Contact Inbox', icon: Inbox },
 ];
 
-export default function AdminPage() {
+function AdminPageContent() {
   const {
     profile,
     projects,
@@ -652,5 +653,19 @@ export default function AdminPage() {
         </div>
       </div>
     </motion.div>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <>
+      <PageSEO
+        title="Admin Console | Deshan Wimalasooriya"
+        description="Authorized portfolio owner CMS console."
+        path="/admin"
+        robots="noindex, nofollow"
+      />
+      <AdminPageContent />
+    </>
   );
 }
