@@ -6,9 +6,9 @@ import {
   ChevronDown,
   Clock,
   ExternalLink,
-  Sparkles,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import GigVisualHeader from '../components/GigVisualHeader';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { GIG_CATEGORIES } from '../data/gigs';
 import { EASE_OUT, PAGE_TRANSITION } from '../lib/motion';
@@ -118,43 +118,10 @@ export default function GigsPage() {
                   ease: EASE_OUT,
                 }}
                 whileHover={{ y: -4, transition: { duration: 0.2, ease: EASE_OUT } }}
-                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-all hover:border-[#CBD5E1] hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)] dark:border-[#334155] dark:bg-[#1E293B] dark:shadow-none dark:hover:border-[#475569]"
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-all hover:border-[#CBD5E1] hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)] dark:border-[#334155] dark:bg-[#1E293B] dark:shadow-none dark:hover:border-[#475569]"
               >
                 <div>
-                  {/* Thumbnail or Coded Header */}
-                  {gig.imageUrl ? (
-                    <div className="relative h-44 overflow-hidden border-b border-[#E2E8F0] bg-[#F1F5F9] dark:border-[#334155] dark:bg-[#0F172A]">
-                      <img
-                        src={gig.imageUrl}
-                        alt={gig.title}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  ) : (
-                    <div className="flex h-36 flex-col justify-between border-b border-[#E2E8F0] bg-gradient-to-br from-[#ECFDF5] via-[#F8FAFC] to-[#EFF6FF] p-5 dark:border-[#334155] dark:from-[#064E3B]/35 dark:via-[#0F172A] dark:to-[#1E3A8A]/30">
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#059669]/30 bg-white/90 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#059669] dark:bg-[#0F172A] dark:text-[#34D399]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#059669] dark:bg-[#34D399]" />
-                          Active on {gig.platform || 'Fiverr'}
-                        </span>
-                        <Sparkles
-                          className="h-4 w-4 text-[#059669] dark:text-[#34D399]"
-                          aria-hidden="true"
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#2563EB] dark:text-[#38BDF8]">
-                          {gig.category}
-                        </span>
-                        {gig.featured && (
-                          <span className="rounded bg-[#2563EB] px-2 py-0.5 font-mono text-[10px] font-semibold text-white dark:bg-[#38BDF8] dark:text-[#0F172A]">
-                            FEATURED
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )}
+                  <GigVisualHeader gig={gig} />
 
                   {/* Body */}
                   <div className="p-6">

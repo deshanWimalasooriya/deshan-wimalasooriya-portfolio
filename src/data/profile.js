@@ -10,6 +10,9 @@ export const DEFAULT_PROFILE = {
   phone: '+94 761031853',
   location: 'Sri Lanka (UTC+5:30)',
   avatarUrl: '',
+  avatarPositionX: 50,
+  avatarPositionY: 50,
+  avatarZoom: 1,
 };
 
 export function extractGithubHandle(githubUrl) {

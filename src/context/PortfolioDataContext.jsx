@@ -5,6 +5,7 @@ import { STARTER_GIGS } from '../data/gigs';
 import { DEFAULT_PROFILE } from '../data/profile';
 import { STARTER_PROJECTS } from '../data/projects';
 import {
+  clampNumber,
   subscribeToCollection,
   subscribeToProfileSettings,
 } from '../lib/firebase';
@@ -30,15 +31,50 @@ function sanitizeRemoteProfile(data) {
   if (!data || typeof data !== 'object') return DEFAULT_PROFILE;
 
   const merged = { ...DEFAULT_PROFILE };
-  for (const key of Object.keys(DEFAULT_PROFILE)) {
+  const stringKeys = [
+    'fullName',
+    'headline',
+    'bio',
+    'availability',
+    'githubUrl',
+    'linkedinUrl',
+    'fiverrUrl',
+    'email',
+    'phone',
+    'location',
+  ];
+
+  for (const key of stringKeys) {
     const val = data[key];
     if (typeof val === 'string' && val.trim().length > 0) {
       merged[key] = val.trim();
-    } else if (key === 'avatarUrl' && typeof val === 'string') {
-      merged[key] = val.trim();
     }
   }
+
+  const rawAvatar =
+    data.avatarUrl || data.imageUrl || data.photoUrl || data.avatar || '';
+  merged.avatarUrl = typeof rawAvatar === 'string' ? rawAvatar.trim() : '';
+
+  merged.avatarPositionX = clampNumber(data.avatarPositionX, 0, 100, 50);
+  merged.avatarPositionY = clampNumber(data.avatarPositionY, 0, 100, 50);
+  merged.avatarZoom = clampNumber(data.avatarZoom, 1, 2.5, 1);
+
   return merged;
+}
+
+function normalizeImageField(item) {
+  if (!item || typeof item !== 'object') return item;
+  const resolvedImage = (
+    item.imageUrl ||
+    item.image ||
+    item.coverImage ||
+    item.logoUrl ||
+    ''
+  ).trim();
+  return {
+    ...item,
+    imageUrl: resolvedImage,
+  };
 }
 
 function toMillis(ts) {
@@ -85,25 +121,32 @@ export function PortfolioDataProvider({ children }) {
 
     const unsubProjects = subscribeToCollection(
       'projects',
-      (items) => setRemoteProjects(sortByOrderThenNewest(items)),
+      (items) =>
+        setRemoteProjects(
+          sortByOrderThenNewest(items.map(normalizeImageField))
+        ),
       () => setRemoteProjects([])
     );
 
     const unsubGigs = subscribeToCollection(
       'gigs',
-      (items) => setRemoteGigs(sortByNewest(items)),
+      (items) => setRemoteGigs(sortByNewest(items.map(normalizeImageField))),
       () => setRemoteGigs([])
     );
 
     const unsubCertificates = subscribeToCollection(
       'certificates',
-      (items) => setRemoteCertificates(sortByNewest(items)),
+      (items) =>
+        setRemoteCertificates(sortByNewest(items.map(normalizeImageField))),
       () => setRemoteCertificates([])
     );
 
     const unsubExperiences = subscribeToCollection(
       'experiences',
-      (items) => setRemoteExperiences(sortByOrderThenNewest(items)),
+      (items) =>
+        setRemoteExperiences(
+          sortByOrderThenNewest(items.map(normalizeImageField))
+        ),
       () => setRemoteExperiences([])
     );
 
@@ -119,8 +162,12 @@ export function PortfolioDataProvider({ children }) {
   const value = useMemo(() => {
     const rawProjectsCount = remoteProjects ? remoteProjects.length : 0;
     const rawGigsCount = remoteGigs ? remoteGigs.length : 0;
-    const rawCertificatesCount = remoteCertificates ? remoteCertificates.length : 0;
-    const rawExperiencesCount = remoteExperiences ? remoteExperiences.length : 0;
+    const rawCertificatesCount = remoteCertificates
+      ? remoteCertificates.length
+      : 0;
+    const rawExperiencesCount = remoteExperiences
+      ? remoteExperiences.length
+      : 0;
 
     const projects =
       rawProjectsCount > 0 ? remoteProjects : STARTER_PROJECTS;

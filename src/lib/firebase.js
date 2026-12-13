@@ -223,6 +223,12 @@ export async function submitContactMessage(payload) {
   }
 }
 
+export function clampNumber(value, min, max, fallback) {
+  const num = Number(value);
+  if (Number.isNaN(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
 export async function updateAdminProfile(profileData) {
   const validation = validateProfilePayload(profileData);
   if (!validation.isValid) {
@@ -255,6 +261,9 @@ export async function updateAdminProfile(profileData) {
       fiverrUrl: (profileData.fiverrUrl ?? '').trim(),
       location: profileData.location.trim(),
       avatarUrl: (profileData.avatarUrl ?? '').trim(),
+      avatarPositionX: clampNumber(profileData.avatarPositionX, 0, 100, 50),
+      avatarPositionY: clampNumber(profileData.avatarPositionY, 0, 100, 50),
+      avatarZoom: clampNumber(profileData.avatarZoom, 1, 2.5, 1),
       updatedAt: serverTimestamp(),
     };
 
@@ -316,18 +325,23 @@ export async function saveCollectionItem(collectionName, data, itemId = null) {
     return { ok: false, error: 'Firebase is not configured.' };
   }
 
+  const normalized = { ...data };
+  if (typeof normalized.imageUrl === 'string') {
+    normalized.imageUrl = normalized.imageUrl.trim();
+  }
+
   try {
     if (itemId) {
       await setDoc(
         doc(db, collectionName, itemId),
-        { ...data, updatedAt: serverTimestamp() },
+        { ...normalized, updatedAt: serverTimestamp() },
         { merge: true }
       );
       return { ok: true, id: itemId };
     }
 
     const ref = await addDoc(collection(db, collectionName), {
-      ...data,
+      ...normalized,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -341,6 +355,69 @@ export async function saveCollectionItem(collectionName, data, itemId = null) {
           : err?.message || `Failed to save item in ${collectionName}.`,
     };
   }
+}
+
+/**
+ * Saves an item into Firestore. If the collection is still unseeded (0 remote docs)
+ * and the admin edits a starter fallback item, seeds the starter items alongside
+ * the edited payload so the other starter entries remain visible on the site.
+ */
+export async function saveCmsItem({
+  collectionName,
+  payload,
+  editingId,
+  hasRemoteItems,
+  starterItems = [],
+}) {
+  if (!db) {
+    return { ok: false, error: 'Firebase is not configured.' };
+  }
+
+  const isStarter = editingId && String(editingId).startsWith('starter-');
+  const cleanPayload = {
+    ...payload,
+    imageUrl: typeof payload.imageUrl === 'string' ? payload.imageUrl.trim() : '',
+  };
+
+  if (isStarter && !hasRemoteItems && starterItems.length > 0) {
+    try {
+      const batch = writeBatch(db);
+      starterItems.forEach((starter) => {
+        const ref = doc(collection(db, collectionName));
+        if (starter.id === editingId) {
+          batch.set(ref, {
+            ...cleanPayload,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          const rest = { ...starter };
+          delete rest.id;
+          batch.set(ref, {
+            ...rest,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+      });
+      await batch.commit();
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error:
+          err?.code === 'permission-denied'
+            ? 'Permission denied. Sign in with the authorized admin account.'
+            : err?.message || `Failed to save item in ${collectionName}.`,
+      };
+    }
+  }
+
+  return saveCollectionItem(
+    collectionName,
+    cleanPayload,
+    isStarter ? null : editingId
+  );
 }
 
 export async function deleteCollectionItem(collectionName, itemId) {

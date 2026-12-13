@@ -8,6 +8,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import GigVisualHeader from '../components/GigVisualHeader';
 import Hero from '../components/Hero';
 import PipelineSimulator from '../components/PipelineSimulator';
 import { ProjectVisualPreview } from '../components/ProjectVisualPreview';
@@ -216,34 +217,31 @@ export default function HomePage() {
                 key={gig.id || gig.title}
                 {...createRevealProps(index)}
                 whileHover={{ y: -3, transition: { duration: 0.2, ease: EASE_OUT } }}
-                className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-all hover:border-[#CBD5E1] hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)] md:p-7 dark:border-[#334155] dark:bg-[#1E293B] dark:shadow-none dark:hover:border-[#475569]"
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-all hover:border-[#CBD5E1] hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)] dark:border-[#334155] dark:bg-[#1E293B] dark:shadow-none dark:hover:border-[#475569]"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#059669]/30 bg-[#059669]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#059669] dark:border-[#34D399]/30 dark:text-[#34D399]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#059669] dark:bg-[#34D399]" />
-                      Active on {gig.platform || 'Fiverr'}
-                    </span>
+                  <GigVisualHeader gig={gig} />
 
-                    <div className="flex items-center gap-2 font-mono text-xs">
-                      <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
+                  <div className="p-6 md:p-7">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                      <span className="rounded-md border border-[#059669]/25 bg-[#059669]/10 px-2.5 py-1 font-semibold text-[#059669] dark:border-[#34D399]/30 dark:text-[#34D399]">
                         From {gig.startingPrice}
                       </span>
                       <span className="text-[#64748B] dark:text-[#94A3B8]">
                         {gig.deliveryTime}
                       </span>
                     </div>
-                  </div>
 
-                  <h3 className="mt-4 text-lg font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                    {gig.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
-                    {gig.description}
-                  </p>
+                    <h3 className="mt-4 text-lg font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+                      {gig.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
+                      {gig.description}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#E2E8F0] pt-5 dark:border-[#334155]">
+                <div className="flex flex-wrap items-center gap-3 border-t border-[#E2E8F0] px-6 py-4 md:px-7 dark:border-[#334155]">
                   <a
                     href={gig.fiverrUrl}
                     target="_blank"

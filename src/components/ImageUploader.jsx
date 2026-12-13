@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   AlertCircle,
   ImagePlus,
@@ -26,10 +26,18 @@ export default function ImageUploader({
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
+  const [previewFailed, setPreviewFailed] = useState(false);
+
+  const trimmedValue = (value || '').trim();
+
+  useEffect(() => {
+    setPreviewFailed(false);
+  }, [trimmedValue]);
 
   const handleFile = async (file) => {
     if (!file) return;
     setError('');
+    setPreviewFailed(false);
     setUploading(true);
     setProgress(0);
 
@@ -37,7 +45,7 @@ export default function ImageUploader({
       const secureUrl = await uploadImageToCloudinary(file, (pct) =>
         setProgress(pct)
       );
-      onChange(secureUrl);
+      onChange(String(secureUrl).trim());
     } catch (err) {
       setError(err?.message || 'Failed to upload image.');
     } finally {
@@ -66,10 +74,14 @@ export default function ImageUploader({
         >
           {label}
         </label>
-        {value && (
+        {trimmedValue && (
           <button
             type="button"
-            onClick={() => onChange('')}
+            onClick={() => {
+              setError('');
+              setPreviewFailed(false);
+              onChange('');
+            }}
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -78,19 +90,30 @@ export default function ImageUploader({
         )}
       </div>
 
-      {/* Preview Thumbnail */}
-      {value && (
-        <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#0F172A]">
+      {/* Preview Thumbnail (full aspect-preserving contain view) */}
+      {trimmedValue && !previewFailed && (
+        <div className="overflow-hidden rounded-lg border border-[#E2E8F0] bg-slate-100 p-2 dark:border-[#334155] dark:bg-slate-900">
           <img
-            src={value}
+            src={trimmedValue}
             alt={`${label} preview`}
-            className="h-40 w-full object-cover"
+            onError={() => setPreviewFailed(true)}
+            className="mx-auto max-h-60 w-full rounded-lg object-contain"
           />
         </div>
       )}
 
-      {/* Drag & Drop / File Picker (when Cloudinary is configured) */}
-      {isCloudinaryConfigured && (
+      {trimmedValue && previewFailed && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Unable to preview this URL. Verify it is a direct HTTPS image link.</span>
+        </div>
+      )}
+
+      {/* Drag & Drop / File Picker */}
+      {isCloudinaryConfigured ? (
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -147,6 +170,10 @@ export default function ImageUploader({
             </div>
           )}
         </div>
+      ) : (
+        <p className="font-mono text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+          Cloudinary upload button unavailable (missing VITE_CLOUDINARY_* env vars). Paste an image URL below.
+        </p>
       )}
 
       {/* Direct URL Fallback */}
@@ -161,6 +188,7 @@ export default function ImageUploader({
           value={value}
           onChange={(e) => {
             setError('');
+            setPreviewFailed(false);
             onChange(e.target.value);
           }}
           placeholder={

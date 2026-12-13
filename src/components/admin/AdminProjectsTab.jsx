@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Edit3, ExternalLink, Loader2, Plus, Star, Trash2 } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
-import { PROJECT_CATEGORIES } from '../../data/projects';
-import { deleteCollectionItem, saveCollectionItem } from '../../lib/firebase';
+import { PROJECT_CATEGORIES, STARTER_PROJECTS } from '../../data/projects';
+import { deleteCollectionItem, saveCmsItem } from '../../lib/firebase';
 import ImageUploader from '../ImageUploader';
 import {
   AdminFormModal,
@@ -102,12 +102,13 @@ export default function AdminProjectsTab({ projects, hasRemoteProjects }) {
     };
 
     setSaving(true);
-    const isStarter = editingId && String(editingId).startsWith('starter-');
-    const res = await saveCollectionItem(
-      'projects',
+    const res = await saveCmsItem({
+      collectionName: 'projects',
       payload,
-      isStarter ? null : editingId
-    );
+      editingId,
+      hasRemoteItems: hasRemoteProjects,
+      starterItems: STARTER_PROJECTS,
+    });
     setSaving(false);
 
     if (res.ok) {

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowLeft, Download, ExternalLink, Printer } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import ProfileAvatar from '../components/ProfileAvatar';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { PROFILE, extractGithubHandle } from '../data/profile';
 import { SKILL_GROUPS } from '../data/skills';
@@ -54,12 +55,23 @@ export default function CvPage() {
         <div className="print-surface rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-10 md:p-12 dark:border-[#334155] dark:bg-[#1E293B] dark:shadow-none">
           {/* Header */}
           <header className="border-b border-[#E2E8F0] pb-8 dark:border-[#334155]">
-            <h1 className="text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl dark:text-[#F8FAFC]">
-              {profile.fullName}
-            </h1>
-            <p className="mt-2 font-mono text-sm font-medium text-[#2563EB] dark:text-[#38BDF8]">
-              {profile.headline}
-            </p>
+            <div className="flex flex-wrap items-center gap-5">
+              {profile.avatarUrl && (
+                <ProfileAvatar
+                  profile={profile}
+                  className="no-print h-16 w-16 rounded-2xl"
+                  initialsClassName="text-base"
+                />
+              )}
+              <div>
+                <h1 className="text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl dark:text-[#F8FAFC]">
+                  {profile.fullName}
+                </h1>
+                <p className="mt-2 font-mono text-sm font-medium text-[#2563EB] dark:text-[#38BDF8]">
+                  {profile.headline}
+                </p>
+              </div>
+            </div>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-[#475569] dark:text-[#CBD5E1]">
               <span>{profile.location}</span>
               <span>{profile.email}</span>

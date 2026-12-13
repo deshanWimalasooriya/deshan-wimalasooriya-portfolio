@@ -15,12 +15,15 @@ import {
 import { useToast } from '../../context/ToastContext';
 import { extractGithubHandle } from '../../data/profile';
 import { updateAdminProfile, validateProfilePayload } from '../../lib/firebase';
+import AvatarPositionEditor from '../AvatarPositionEditor';
 import ImageUploader from '../ImageUploader';
+import ProfileAvatar from '../ProfileAvatar';
 import { AdminInput, AdminTextarea } from './AdminFormPrimitives';
 
 export default function AdminProfileTab({ profile }) {
   const { showToast } = useToast();
   const [formProfile, setFormProfile] = useState(profile);
+  const [hasUnsavedEdits, setHasUnsavedEdits] = useState(false);
   const [touched, setTouched] = useState({});
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -28,10 +31,10 @@ export default function AdminProfileTab({ profile }) {
   const timerRef = useRef(null);
 
   useEffect(() => {
-    if (Object.keys(touched).length === 0) {
+    if (!hasUnsavedEdits) {
       setFormProfile(profile);
     }
-  }, [profile, touched]);
+  }, [hasUnsavedEdits, profile]);
 
   useEffect(() => {
     return () => {
@@ -50,6 +53,7 @@ export default function AdminProfileTab({ profile }) {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    setHasUnsavedEdits(true);
     const next = { ...formProfile, [name]: value };
     setFormProfile(next);
 
@@ -88,6 +92,7 @@ export default function AdminProfileTab({ profile }) {
 
     if (result.ok) {
       setTouched({});
+      setHasUnsavedEdits(false);
       showInlineStatus('success', 'Profile saved and published in real time.');
       showToast('Profile settings saved!', 'success');
     } else {
@@ -117,9 +122,22 @@ export default function AdminProfileTab({ profile }) {
           <ImageUploader
             label="Profile Avatar"
             value={formProfile.avatarUrl || ''}
-            onChange={(url) =>
-              setFormProfile((prev) => ({ ...prev, avatarUrl: url }))
-            }
+            onChange={(url) => {
+              setHasUnsavedEdits(true);
+              setFormProfile((prev) => ({ ...prev, avatarUrl: url }));
+            }}
+          />
+
+          <AvatarPositionEditor
+            avatarUrl={(formProfile.avatarUrl || '').trim()}
+            positionX={formProfile.avatarPositionX ?? 50}
+            positionY={formProfile.avatarPositionY ?? 50}
+            zoom={formProfile.avatarZoom ?? 1}
+            fullName={formProfile.fullName}
+            onChange={(framing) => {
+              setHasUnsavedEdits(true);
+              setFormProfile((prev) => ({ ...prev, ...framing }));
+            }}
           />
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -281,7 +299,7 @@ export default function AdminProfileTab({ profile }) {
 
       {/* Live Preview Card */}
       <aside className="lg:col-span-5">
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] md:p-8 dark:border-[#334155] dark:bg-[#1E293B]">
+        <div className="sticky top-24 rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] md:p-8 dark:border-[#334155] dark:bg-[#1E293B]">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4 dark:border-[#334155]">
             <span className="font-mono text-xs font-semibold text-[#2563EB] uppercase dark:text-[#38BDF8]">
               Live Profile Preview
@@ -300,18 +318,12 @@ export default function AdminProfileTab({ profile }) {
               </span>
             </div>
 
-            <div className="mt-4 flex items-center gap-3.5">
-              {formProfile.avatarUrl ? (
-                <img
-                  src={formProfile.avatarUrl}
-                  alt={formProfile.fullName}
-                  className="h-14 w-14 shrink-0 rounded-xl border border-[#E2E8F0] object-cover dark:border-[#334155]"
-                />
-              ) : (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#0F172A] font-mono text-lg font-bold text-[#F8FAFC]">
-                  DW
-                </div>
-              )}
+            <div className="mt-4 flex items-center gap-4">
+              <ProfileAvatar
+                profile={formProfile}
+                className="h-16 w-16 rounded-2xl"
+                initialsClassName="text-lg"
+              />
               <div className="min-w-0">
                 <h3 className="truncate text-lg font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {formProfile.fullName || 'Full Name'}

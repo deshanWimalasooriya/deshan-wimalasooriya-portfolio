@@ -58,8 +58,10 @@ export default function ProjectCaseStudyPage() {
   }, [project]);
 
   const [selectedNodeKey, setSelectedNodeKey] = useState('');
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   useEffect(() => {
+    setHeroImgFailed(false);
     if (groupedTiers[0]?.nodes?.[0]) {
       setSelectedNodeKey(`${groupedTiers[0].layer}::${groupedTiers[0].nodes[0].name}`);
     } else {
@@ -137,11 +139,12 @@ export default function ProjectCaseStudyPage() {
             {project.summary}
           </p>
 
-          {project.imageUrl && (
+          {(project.imageUrl || project.image || project.coverImage) && !heroImgFailed && (
             <div className="mt-8 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:border-[#334155] dark:bg-[#1E293B]">
               <img
-                src={project.imageUrl}
+                src={(project.imageUrl || project.image || project.coverImage).trim()}
                 alt={`${project.title} cover`}
+                onError={() => setHeroImgFailed(true)}
                 className="max-h-[420px] w-full object-cover"
               />
             </div>

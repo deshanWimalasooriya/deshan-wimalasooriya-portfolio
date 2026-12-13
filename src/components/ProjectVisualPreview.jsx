@@ -1,12 +1,27 @@
+import { useEffect, useState } from 'react';
 import { CheckCircle2, Code2, Lock, MapPin } from 'lucide-react';
 
 export function ProjectVisualPreview({ project }) {
-  if (project.imageUrl) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const imageUrl = (
+    project?.imageUrl ||
+    project?.image ||
+    project?.coverImage ||
+    ''
+  ).trim();
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [imageUrl]);
+
+  if (imageUrl && !imgFailed) {
     return (
-      <div className="relative h-[190px] overflow-hidden border-b border-[#E2E8F0] bg-[#F1F5F9] dark:border-[#334155] dark:bg-[#0F172A]">
+      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#0F172A]">
         <img
-          src={project.imageUrl}
+          src={imageUrl}
           alt={`${project.title} preview`}
+          loading="lazy"
+          onError={() => setImgFailed(true)}
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
         />
       </div>
@@ -15,7 +30,7 @@ export function ProjectVisualPreview({ project }) {
 
   if (project.slug === 'wimalasooriya-farms') {
     return (
-      <div className="relative flex h-[190px] flex-col justify-between overflow-hidden border-b border-[#E2E8F0] bg-gradient-to-br from-[#ECFDF5] via-[#F8FAFC] to-[#D1FAE5]/60 p-5 dark:border-[#334155] dark:from-[#064E3B]/40 dark:via-[#0F172A] dark:to-[#065F46]/30">
+      <div className="relative flex aspect-[16/10] flex-col justify-between overflow-hidden border-b border-[#E2E8F0] bg-gradient-to-br from-[#ECFDF5] via-[#F8FAFC] to-[#D1FAE5]/60 p-5 dark:border-[#334155] dark:from-[#064E3B]/40 dark:via-[#0F172A] dark:to-[#065F46]/30">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-[11px] font-semibold text-[#059669] dark:text-[#34D399]">
             wimalasooriya-farms.web.app
@@ -47,7 +62,7 @@ export function ProjectVisualPreview({ project }) {
 
   if (project.slug === 'openshift-tekton-cicd') {
     return (
-      <div className="relative flex h-[190px] flex-col justify-between overflow-hidden border-b border-[#E2E8F0] bg-gradient-to-br from-[#FFFBEB] via-[#F8FAFC] to-[#FEF3C7]/60 p-5 dark:border-[#334155] dark:from-[#78350F]/30 dark:via-[#0F172A] dark:to-[#92400E]/20">
+      <div className="relative flex aspect-[16/10] flex-col justify-between overflow-hidden border-b border-[#E2E8F0] bg-gradient-to-br from-[#FFFBEB] via-[#F8FAFC] to-[#FEF3C7]/60 p-5 dark:border-[#334155] dark:from-[#78350F]/30 dark:via-[#0F172A] dark:to-[#92400E]/20">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-[11px] font-semibold text-[#D97706] dark:text-[#FBBF24]">
             TEKTON PIPELINERUN
@@ -79,7 +94,7 @@ export function ProjectVisualPreview({ project }) {
 
   if (project.slug === 'bookgrid-library-system') {
     return (
-      <div className="relative flex h-[190px] flex-col justify-between overflow-hidden border-b border-[#E2E8F0] bg-gradient-to-br from-[#EEF2FF] via-[#F8FAFC] to-[#E0E7FF]/60 p-5 dark:border-[#334155] dark:from-[#312E81]/35 dark:via-[#0F172A] dark:to-[#3730A3]/25">
+      <div className="relative flex aspect-[16/10] flex-col justify-between overflow-hidden border-b border-[#E2E8F0] bg-gradient-to-br from-[#EEF2FF] via-[#F8FAFC] to-[#E0E7FF]/60 p-5 dark:border-[#334155] dark:from-[#312E81]/35 dark:via-[#0F172A] dark:to-[#3730A3]/25">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-[11px] font-semibold text-[#4F46E5] dark:text-[#818CF8]">
             EC6060 • CONCURRENT ENGINE
@@ -111,7 +126,7 @@ export function ProjectVisualPreview({ project }) {
 
   if (project.slug === 'sri-lanka-travel-planner') {
     return (
-      <div className="relative flex h-[190px] flex-col justify-between overflow-hidden border-b border-[#E2E8F0] bg-gradient-to-br from-[#F0FDFA] via-[#F8FAFC] to-[#CCFBF1]/60 p-5 dark:border-[#334155] dark:from-[#134E4A]/35 dark:via-[#0F172A] dark:to-[#115E59]/25">
+      <div className="relative flex aspect-[16/10] flex-col justify-between overflow-hidden border-b border-[#E2E8F0] bg-gradient-to-br from-[#F0FDFA] via-[#F8FAFC] to-[#CCFBF1]/60 p-5 dark:border-[#334155] dark:from-[#134E4A]/35 dark:via-[#0F172A] dark:to-[#115E59]/25">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-[11px] font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
             SURPRISE ITINERARY FLOW
@@ -140,9 +155,8 @@ export function ProjectVisualPreview({ project }) {
     );
   }
 
-  // Generic crisp coded fallback for new admin-added projects without imageUrl
   return (
-    <div className="relative flex h-[190px] flex-col justify-between overflow-hidden border-b border-[#E2E8F0] bg-gradient-to-br from-[#EFF6FF] via-[#F8FAFC] to-[#DBEAFE]/60 p-5 dark:border-[#334155] dark:from-[#1E3A8A]/30 dark:via-[#0F172A] dark:to-[#1E40AF]/20">
+    <div className="relative flex aspect-[16/10] flex-col justify-between overflow-hidden border-b border-[#E2E8F0] bg-gradient-to-br from-[#EFF6FF] via-[#F8FAFC] to-[#DBEAFE]/60 p-5 dark:border-[#334155] dark:from-[#1E3A8A]/30 dark:via-[#0F172A] dark:to-[#1E40AF]/20">
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[11px] font-semibold uppercase text-[#2563EB] dark:text-[#38BDF8]">
           {project.category || 'Engineering System'}

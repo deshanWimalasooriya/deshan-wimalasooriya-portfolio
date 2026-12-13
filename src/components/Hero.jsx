@@ -13,6 +13,7 @@ import { useProfile } from '../context/ProfileContext';
 import { extractGithubHandle } from '../data/profile';
 import { EASE_OUT } from '../lib/motion';
 import InteractiveTerminal from './InteractiveTerminal';
+import ProfileAvatar from './ProfileAvatar';
 
 export default function Hero() {
   const { profile } = useProfile();
@@ -141,21 +142,11 @@ export default function Hero() {
             {/* Clean Portrait / Engineering Identity Frame */}
             <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)] sm:p-5 dark:border-[#334155] dark:bg-[#1E293B]">
               <div className="flex min-w-0 items-center gap-4">
-                {profile.avatarUrl ? (
-                  <img
-                    src={profile.avatarUrl}
-                    alt={`${profile.fullName} portrait`}
-                    className="h-16 w-16 shrink-0 rounded-xl border border-[#E2E8F0] object-cover dark:border-[#334155]"
-                  />
-                ) : (
-                  <div
-                    className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#0F172A] font-mono text-xl font-bold tracking-tighter text-[#F8FAFC] dark:ring-1 dark:ring-[#334155]"
-                    role="img"
-                    aria-label={`Engineering emblem for ${profile.fullName}`}
-                  >
-                    DW
-                  </div>
-                )}
+                <ProfileAvatar
+                  profile={profile}
+                  className="h-20 w-20 rounded-2xl sm:h-24 sm:w-24"
+                  initialsClassName="text-xl"
+                />
 
                 <div className="min-w-0">
                   <p className="truncate text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">

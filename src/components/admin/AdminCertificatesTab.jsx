@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Award, Edit3, ExternalLink, Loader2, Plus, Trash2 } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
-import { deleteCollectionItem, saveCollectionItem } from '../../lib/firebase';
+import { STARTER_CERTIFICATES } from '../../data/certificates';
+import { deleteCollectionItem, saveCmsItem } from '../../lib/firebase';
 import ImageUploader from '../ImageUploader';
 import {
   AdminFormModal,
@@ -73,12 +74,13 @@ export default function AdminCertificatesTab({
     };
 
     setSaving(true);
-    const isStarter = editingId && String(editingId).startsWith('starter-');
-    const res = await saveCollectionItem(
-      'certificates',
+    const res = await saveCmsItem({
+      collectionName: 'certificates',
       payload,
-      isStarter ? null : editingId
-    );
+      editingId,
+      hasRemoteItems: hasRemoteCertificates,
+      starterItems: STARTER_CERTIFICATES,
+    });
     setSaving(false);
 
     if (res.ok) {
@@ -140,11 +142,13 @@ export default function AdminCertificatesTab({
             >
               <div>
                 {cert.imageUrl ? (
-                  <img
-                    src={cert.imageUrl}
-                    alt={cert.title}
-                    className="mb-3 h-32 w-full rounded-xl border border-[#E2E8F0] object-cover dark:border-[#334155]"
-                  />
+                  <div className="mb-3 overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-100 p-1.5 dark:border-[#334155] dark:bg-slate-900">
+                    <img
+                      src={cert.imageUrl}
+                      alt={cert.title}
+                      className="h-32 w-full rounded-lg object-contain"
+                    />
+                  </div>
                 ) : (
                   <div className="mb-3 flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-[#334155] dark:bg-[#0F172A]">
                     <span className="font-mono text-xs font-semibold text-[#D97706] dark:text-[#FBBF24]">

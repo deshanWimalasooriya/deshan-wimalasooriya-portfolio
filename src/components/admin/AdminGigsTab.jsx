@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Edit3, ExternalLink, Loader2, Plus, Star, Trash2 } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
-import { deleteCollectionItem, saveCollectionItem } from '../../lib/firebase';
+import { STARTER_GIGS } from '../../data/gigs';
+import { deleteCollectionItem, saveCmsItem, saveCollectionItem } from '../../lib/firebase';
 import ImageUploader from '../ImageUploader';
 import {
   AdminFormModal,
@@ -95,12 +96,13 @@ export default function AdminGigsTab({ gigs, hasRemoteGigs }) {
     };
 
     setSaving(true);
-    const isStarter = editingId && String(editingId).startsWith('starter-');
-    const res = await saveCollectionItem(
-      'gigs',
+    const res = await saveCmsItem({
+      collectionName: 'gigs',
       payload,
-      isStarter ? null : editingId
-    );
+      editingId,
+      hasRemoteItems: hasRemoteGigs,
+      starterItems: STARTER_GIGS,
+    });
     setSaving(false);
 
     if (res.ok) {

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Edit3, Loader2, Plus, Trash2 } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
-import { deleteCollectionItem, saveCollectionItem } from '../../lib/firebase';
+import { STARTER_EXPERIENCES } from '../../data/experiences';
+import { deleteCollectionItem, saveCmsItem } from '../../lib/firebase';
 import ImageUploader from '../ImageUploader';
 import {
   AdminFormModal,
@@ -23,7 +24,7 @@ const EMPTY_EXP = {
   current: false,
   description: '',
   highlightsText: '',
-  logoUrl: '',
+  imageUrl: '',
   order: 1,
 };
 
@@ -56,7 +57,7 @@ export default function AdminExperiencesTab({
       current: Boolean(exp.current),
       description: exp.description || '',
       highlightsText: (exp.highlights || []).join('\n'),
-      logoUrl: exp.logoUrl || '',
+      imageUrl: exp.imageUrl || exp.logoUrl || '',
       order: typeof exp.order === 'number' ? exp.order : 1,
     });
     setModalOpen(true);
@@ -78,17 +79,18 @@ export default function AdminExperiencesTab({
       current: Boolean(form.current),
       description: form.description.trim(),
       highlights: parseLineList(form.highlightsText),
-      logoUrl: form.logoUrl.trim(),
+      imageUrl: form.imageUrl.trim(),
       order: Number(form.order) || 1,
     };
 
     setSaving(true);
-    const isStarter = editingId && String(editingId).startsWith('starter-');
-    const res = await saveCollectionItem(
-      'experiences',
+    const res = await saveCmsItem({
+      collectionName: 'experiences',
       payload,
-      isStarter ? null : editingId
-    );
+      editingId,
+      hasRemoteItems: hasRemoteExperiences,
+      starterItems: STARTER_EXPERIENCES,
+    });
     setSaving(false);
 
     if (res.ok) {
@@ -308,8 +310,8 @@ export default function AdminExperiencesTab({
 
           <ImageUploader
             label="Organization Logo (optional)"
-            value={form.logoUrl}
-            onChange={(url) => setForm((prev) => ({ ...prev, logoUrl: url }))}
+            value={form.imageUrl}
+            onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
           />
 
           <div className="flex justify-end gap-3 border-t border-[#E2E8F0] pt-4 dark:border-[#334155]">

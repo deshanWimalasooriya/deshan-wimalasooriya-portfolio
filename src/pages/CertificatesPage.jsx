@@ -4,11 +4,68 @@ import { Award, Calendar, ExternalLink, Eye, ShieldCheck, X } from 'lucide-react
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { EASE_OUT, PAGE_TRANSITION } from '../lib/motion';
 
+function CertificateThumbnail({ cert, onInspect }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const imageUrl = (cert?.imageUrl || cert?.image || cert?.coverImage || '').trim();
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [imageUrl]);
+
+  return (
+    <button
+      type="button"
+      onClick={() => onInspect(cert)}
+      aria-label={`Preview certificate: ${cert.title}`}
+      className="group relative block aspect-[16/11] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#F8FAFC] text-left dark:border-[#334155] dark:bg-[#0F172A]"
+    >
+      {imageUrl && !imgFailed ? (
+        <div className="flex h-full w-full items-center justify-center p-3">
+          <img
+            src={imageUrl}
+            alt={cert.title}
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+          />
+        </div>
+      ) : (
+        <div className="flex h-full flex-col justify-between bg-gradient-to-br from-[#FFFBEB] via-[#F8FAFC] to-[#EFF6FF] p-5 dark:from-[#78350F]/25 dark:via-[#0F172A] dark:to-[#1E3A8A]/25">
+          <div className="flex items-center justify-between">
+            <span className="rounded-md border border-[#D97706]/30 bg-white/90 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#D97706] dark:bg-[#0F172A] dark:text-[#FBBF24]">
+              {cert.issuer}
+            </span>
+            <Award
+              className="h-5 w-5 text-[#D97706] dark:text-[#FBBF24]"
+              aria-hidden="true"
+            />
+          </div>
+          <div className="rounded-xl border border-[#E2E8F0] bg-white/90 p-3 dark:border-[#334155] dark:bg-[#1E293B]/90">
+            <p className="font-mono text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+              VERIFIED CREDENTIAL
+            </p>
+            <p className="mt-0.5 truncate font-mono text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+              {cert.credentialId || cert.category || 'Certified'}
+            </p>
+          </div>
+        </div>
+      )}
+
+      <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white/95 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0F172A] shadow-sm transition-transform group-hover:scale-105 dark:border-[#334155] dark:bg-[#0F172A]/95 dark:text-[#F8FAFC]">
+        <Eye className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#38BDF8]" aria-hidden="true" />
+        Inspect
+      </span>
+    </button>
+  );
+}
+
 export default function CertificatesPage() {
   const { certificates } = usePortfolioData();
   const [previewCert, setPreviewCert] = useState(null);
+  const [modalImgFailed, setModalImgFailed] = useState(false);
 
   useEffect(() => {
+    setModalImgFailed(false);
     if (!previewCert) return;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -18,6 +75,13 @@ export default function CertificatesPage() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [previewCert]);
+
+  const previewUrl = (
+    previewCert?.imageUrl ||
+    previewCert?.image ||
+    previewCert?.coverImage ||
+    ''
+  ).trim();
 
   return (
     <motion.div
@@ -53,46 +117,7 @@ export default function CertificatesPage() {
             className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-all hover:border-[#CBD5E1] hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)] dark:border-[#334155] dark:bg-[#1E293B] dark:shadow-none dark:hover:border-[#475569]"
           >
             <div>
-              {/* Certificate Visual / Thumbnail Trigger */}
-              <button
-                type="button"
-                onClick={() => setPreviewCert(cert)}
-                aria-label={`Preview certificate: ${cert.title}`}
-                className="group relative block h-44 w-full overflow-hidden border-b border-[#E2E8F0] text-left dark:border-[#334155]"
-              >
-                {cert.imageUrl ? (
-                  <img
-                    src={cert.imageUrl}
-                    alt={cert.title}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                  />
-                ) : (
-                  <div className="flex h-full flex-col justify-between bg-gradient-to-br from-[#FFFBEB] via-[#F8FAFC] to-[#EFF6FF] p-5 dark:from-[#78350F]/25 dark:via-[#0F172A] dark:to-[#1E3A8A]/25">
-                    <div className="flex items-center justify-between">
-                      <span className="rounded-md border border-[#D97706]/30 bg-white/90 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#D97706] dark:bg-[#0F172A] dark:text-[#FBBF24]">
-                        {cert.issuer}
-                      </span>
-                      <Award
-                        className="h-5 w-5 text-[#D97706] dark:text-[#FBBF24]"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <div className="rounded-xl border border-[#E2E8F0] bg-white/90 p-3 dark:border-[#334155] dark:bg-[#1E293B]/90">
-                      <p className="font-mono text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                        VERIFIED CREDENTIAL
-                      </p>
-                      <p className="mt-0.5 truncate font-mono text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                        {cert.credentialId || cert.category || 'Certified'}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white/95 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0F172A] shadow-sm transition-transform group-hover:scale-105 dark:border-[#334155] dark:bg-[#0F172A]/95 dark:text-[#F8FAFC]">
-                  <Eye className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#38BDF8]" aria-hidden="true" />
-                  Inspect
-                </span>
-              </button>
+              <CertificateThumbnail cert={cert} onInspect={setPreviewCert} />
 
               <div className="p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
@@ -162,7 +187,7 @@ export default function CertificatesPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setPreviewCert(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/70 p-4 backdrop-blur-xs dark:bg-black/80"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/75 p-4 backdrop-blur-xs dark:bg-black/85"
           >
             <motion.div
               role="dialog"
@@ -173,7 +198,7 @@ export default function CertificatesPage() {
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.2, ease: EASE_OUT }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_24px_60px_rgba(15,23,42,0.25)] dark:border-[#334155] dark:bg-[#1E293B]"
+              className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_24px_60px_rgba(15,23,42,0.25)] dark:border-[#334155] dark:bg-[#1E293B]"
             >
               <div className="flex items-center justify-between gap-4 border-b border-[#E2E8F0] px-6 py-4 dark:border-[#334155]">
                 <div className="min-w-0">
@@ -197,13 +222,14 @@ export default function CertificatesPage() {
                 </button>
               </div>
 
-              <div className="p-6">
-                {previewCert.imageUrl ? (
-                  <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#0F172A]">
+              <div className="overflow-y-auto p-6">
+                {previewUrl && !modalImgFailed ? (
+                  <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2 dark:border-[#334155] dark:bg-[#0F172A]">
                     <img
-                      src={previewCert.imageUrl}
+                      src={previewUrl}
                       alt={previewCert.title}
-                      className="max-h-[420px] w-full object-contain"
+                      onError={() => setModalImgFailed(true)}
+                      className="mx-auto max-h-[65vh] w-full object-contain"
                     />
                   </div>
                 ) : (

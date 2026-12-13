@@ -18,6 +18,36 @@ function getTypeIcon(type) {
   return Briefcase;
 }
 
+function ExperienceLogo({ exp }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const logoUrl = (exp?.imageUrl || exp?.logoUrl || '').trim();
+  const Icon = getTypeIcon(exp?.type);
+
+  if (logoUrl && !imgFailed) {
+    return (
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1 dark:border-[#334155] dark:bg-[#0F172A]">
+        <img
+          src={logoUrl}
+          alt={exp.organization}
+          loading="lazy"
+          onError={() => setImgFailed(true)}
+          className="h-10 w-10 rounded-lg object-contain"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#0F172A]">
+      <Icon
+        className="h-5 w-5 text-[#2563EB] dark:text-[#38BDF8]"
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
 export default function ExperiencePage() {
   const { experiences } = usePortfolioData();
   const [selectedType, setSelectedType] = useState('All');
@@ -98,7 +128,6 @@ export default function ExperiencePage() {
             const expKey = exp.id || `${exp.role}-${index}`;
             const isExpanded =
               expandedId === expKey || (expandedId === null && index === 0);
-            const Icon = getTypeIcon(exp.type);
             const highlights = Array.isArray(exp.highlights)
               ? exp.highlights
               : [];
@@ -157,21 +186,7 @@ export default function ExperiencePage() {
                   </div>
 
                   <div className="flex items-start gap-3">
-                    {exp.logoUrl ? (
-                      <img
-                        src={exp.logoUrl}
-                        alt={exp.organization}
-                        className="h-11 w-11 shrink-0 rounded-xl border border-[#E2E8F0] object-cover dark:border-[#334155]"
-                      />
-                    ) : (
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#0F172A]">
-                        <Icon
-                          className="h-5 w-5 text-[#2563EB] dark:text-[#38BDF8]"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                      </div>
-                    )}
+                    <ExperienceLogo exp={exp} />
 
                     <div>
                       <h2 className="text-xl font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
