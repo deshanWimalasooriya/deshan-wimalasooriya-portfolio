@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Award, Calendar, ExternalLink, Eye, ShieldCheck, X } from 'lucide-react';
 import { usePortfolioData } from '../context/PortfolioDataContext';
+import { getPrimaryImage } from '../lib/media';
 import { EASE_OUT, PAGE_TRANSITION } from '../lib/motion';
 
 function CertificateThumbnail({ cert, onInspect }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const imageUrl = (cert?.imageUrl || cert?.image || cert?.coverImage || '').trim();
+  const imageUrl = getPrimaryImage(cert);
 
   useEffect(() => {
     setImgFailed(false);
@@ -25,6 +26,7 @@ function CertificateThumbnail({ cert, onInspect }) {
             src={imageUrl}
             alt={cert.title}
             loading="lazy"
+            referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
             className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
           />
@@ -76,12 +78,7 @@ export default function CertificatesPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [previewCert]);
 
-  const previewUrl = (
-    previewCert?.imageUrl ||
-    previewCert?.image ||
-    previewCert?.coverImage ||
-    ''
-  ).trim();
+  const previewUrl = getPrimaryImage(previewCert);
 
   return (
     <motion.div
@@ -228,6 +225,7 @@ export default function CertificatesPage() {
                     <img
                       src={previewUrl}
                       alt={previewCert.title}
+                      referrerPolicy="no-referrer"
                       onError={() => setModalImgFailed(true)}
                       className="mx-auto max-h-[65vh] w-full object-contain"
                     />

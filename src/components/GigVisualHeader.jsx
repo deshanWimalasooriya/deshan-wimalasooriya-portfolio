@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
+import { getPrimaryImage } from '../lib/media';
 
 export default function GigVisualHeader({ gig }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const imageUrl = (gig?.imageUrl || gig?.image || gig?.coverImage || '').trim();
+  const imageUrl = getPrimaryImage(gig);
 
   useEffect(() => {
     setImgFailed(false);
@@ -16,6 +17,7 @@ export default function GigVisualHeader({ gig }) {
           src={imageUrl}
           alt={gig.title}
           loading="lazy"
+          referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
         />

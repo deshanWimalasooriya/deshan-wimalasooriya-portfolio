@@ -3,7 +3,9 @@ import { Edit3, ExternalLink, Loader2, Plus, Star, Trash2 } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { STARTER_GIGS } from '../../data/gigs';
 import { deleteCollectionItem, saveCmsItem, saveCollectionItem } from '../../lib/firebase';
+import { getPrimaryImage } from '../../lib/media';
 import ImageUploader from '../ImageUploader';
+import MediaPreview from '../MediaPreview';
 import {
   AdminFormModal,
   AdminInput,
@@ -52,7 +54,7 @@ export default function AdminGigsTab({ gigs, hasRemoteGigs }) {
       startingPrice: gig.startingPrice || '$25',
       deliveryTime: gig.deliveryTime || '3 Days',
       fiverrUrl: gig.fiverrUrl || '',
-      imageUrl: gig.imageUrl || '',
+      imageUrl: getPrimaryImage(gig),
       tagsText: (gig.tags || []).join(', '),
       deliverablesText: (gig.deliverables || []).join('\n'),
       featured: Boolean(gig.featured),
@@ -155,55 +157,67 @@ export default function AdminGigsTab({ gigs, hasRemoteGigs }) {
         {gigs.map((gig) => {
           const isStarter = String(gig.id).startsWith('starter-');
           const isActive = gig.active !== false;
+          const gigCover = getPrimaryImage(gig);
+
           return (
             <article
               key={gig.id || gig.title}
-              className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:border-[#334155] dark:bg-[#1E293B]"
+              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:border-[#334155] dark:bg-[#1E293B]"
             >
               <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#38BDF8]">
-                      {gig.category}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleQuickToggle(gig, 'active')}
-                      className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
-                        isActive
-                          ? 'bg-[#059669]/10 text-[#059669] dark:text-[#34D399]'
-                          : 'bg-[#F1F5F9] text-[#64748B] dark:bg-[#0F172A] dark:text-[#94A3B8]'
-                      }`}
-                    >
-                      {isActive ? 'Active' : 'Paused'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleQuickToggle(gig, 'featured')}
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold ${
-                        gig.featured
-                          ? 'bg-amber-500/10 text-[#D97706] dark:text-[#FBBF24]'
-                          : 'bg-[#F1F5F9] text-[#64748B] dark:bg-[#0F172A] dark:text-[#94A3B8]'
-                      }`}
-                    >
-                      <Star className="h-3 w-3" aria-hidden="true" />
-                      {gig.featured ? 'Featured' : 'Standard'}
-                    </button>
-                  </div>
-                  <span className="font-mono text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                    {gig.startingPrice} • {gig.deliveryTime}
-                  </span>
-                </div>
+                <MediaPreview
+                  src={gigCover}
+                  alt={gig.title}
+                  fit="cover"
+                  emptyLabel="No gig cover uploaded"
+                  className="h-44 w-full border-b border-[#E2E8F0] dark:border-[#334155]"
+                />
 
-                <h3 className="mt-3 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {gig.title}
-                </h3>
-                <p className="mt-2 line-clamp-2 text-sm text-[#475569] dark:text-[#CBD5E1]">
-                  {gig.description}
-                </p>
+                <div className="p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#38BDF8]">
+                        {gig.category}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickToggle(gig, 'active')}
+                        className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
+                          isActive
+                            ? 'bg-[#059669]/10 text-[#059669] dark:text-[#34D399]'
+                            : 'bg-[#F1F5F9] text-[#64748B] dark:bg-[#0F172A] dark:text-[#94A3B8]'
+                        }`}
+                      >
+                        {isActive ? 'Active' : 'Paused'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickToggle(gig, 'featured')}
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                          gig.featured
+                            ? 'bg-amber-500/10 text-[#D97706] dark:text-[#FBBF24]'
+                            : 'bg-[#F1F5F9] text-[#64748B] dark:bg-[#0F172A] dark:text-[#94A3B8]'
+                        }`}
+                      >
+                        <Star className="h-3 w-3" aria-hidden="true" />
+                        {gig.featured ? 'Featured' : 'Standard'}
+                      </button>
+                    </div>
+                    <span className="font-mono text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                      {gig.startingPrice} • {gig.deliveryTime}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                    {gig.title}
+                  </h3>
+                  <p className="mt-2 line-clamp-2 text-sm text-[#475569] dark:text-[#CBD5E1]">
+                    {gig.description}
+                  </p>
+                </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-4 dark:border-[#334155]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] px-5 py-3.5 dark:border-[#334155]">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"

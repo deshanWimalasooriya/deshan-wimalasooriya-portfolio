@@ -3,7 +3,9 @@ import { Edit3, Loader2, Plus, Trash2 } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { STARTER_EXPERIENCES } from '../../data/experiences';
 import { deleteCollectionItem, saveCmsItem } from '../../lib/firebase';
+import { getPrimaryImage } from '../../lib/media';
 import ImageUploader from '../ImageUploader';
+import MediaPreview from '../MediaPreview';
 import {
   AdminFormModal,
   AdminInput,
@@ -57,7 +59,7 @@ export default function AdminExperiencesTab({
       current: Boolean(exp.current),
       description: exp.description || '',
       highlightsText: (exp.highlights || []).join('\n'),
-      imageUrl: exp.imageUrl || exp.logoUrl || '',
+      imageUrl: getPrimaryImage(exp),
       order: typeof exp.order === 'number' ? exp.order : 1,
     });
     setModalOpen(true);
@@ -145,35 +147,48 @@ export default function AdminExperiencesTab({
       <div className="space-y-4">
         {experiences.map((exp) => {
           const isStarter = String(exp.id).startsWith('starter-');
+          const expLogo = getPrimaryImage(exp);
+
           return (
             <article
               key={exp.id || exp.role}
               className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.04)] sm:flex-row sm:items-center dark:border-[#334155] dark:bg-[#1E293B]"
             >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-[#2563EB] dark:text-[#38BDF8]">
-                    {exp.period}
-                  </span>
-                  <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[11px] text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1]">
-                    {exp.type}
-                  </span>
-                  {exp.current && (
-                    <span className="rounded-full bg-[#059669]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#059669] dark:text-[#34D399]">
-                      Current
-                    </span>
-                  )}
-                  <span className="font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
-                    #{exp.order ?? '-'}
-                  </span>
-                </div>
+              <div className="flex min-w-0 items-start gap-3.5">
+                {expLogo && (
+                  <MediaPreview
+                    src={expLogo}
+                    alt={exp.organization}
+                    fit="contain"
+                    className="h-12 w-12 shrink-0 rounded-xl border border-[#E2E8F0] dark:border-[#334155]"
+                  />
+                )}
 
-                <h3 className="mt-2 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {exp.role}
-                </h3>
-                <p className="text-sm text-[#475569] dark:text-[#CBD5E1]">
-                  {exp.organization} {exp.location ? `• ${exp.location}` : ''}
-                </p>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-semibold text-[#2563EB] dark:text-[#38BDF8]">
+                      {exp.period}
+                    </span>
+                    <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[11px] text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1]">
+                      {exp.type}
+                    </span>
+                    {exp.current && (
+                      <span className="rounded-full bg-[#059669]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#059669] dark:text-[#34D399]">
+                        Current
+                      </span>
+                    )}
+                    <span className="font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      #{exp.order ?? '-'}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-2 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                    {exp.role}
+                  </h3>
+                  <p className="text-sm text-[#475569] dark:text-[#CBD5E1]">
+                    {exp.organization} {exp.location ? `• ${exp.location}` : ''}
+                  </p>
+                </div>
               </div>
 
               <div className="flex shrink-0 items-center gap-2">

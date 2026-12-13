@@ -1,9 +1,9 @@
 import { CheckCircle2, Code2, Lock, MapPin } from 'lucide-react';
-import { getProjectImages } from '../lib/projectMedia';
+import { getItemImages } from '../lib/media';
 import ProjectImageCarousel from './ProjectImageCarousel';
 
 export function ProjectVisualPreview({ project }) {
-  const images = getProjectImages(project);
+  const images = getItemImages(project);
 
   if (images.length > 0) {
     return (

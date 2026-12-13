@@ -98,6 +98,7 @@ export default function ProjectImageCarousel({
                 <img
                   src={currentUrl}
                   alt={`${title} — screenshot ${safeIndex + 1} of ${total}`}
+                  referrerPolicy="no-referrer"
                   onError={() =>
                     setFailedUrls((prev) => ({ ...prev, [currentUrl]: true }))
                   }
@@ -111,6 +112,7 @@ export default function ProjectImageCarousel({
                 src={currentUrl}
                 alt={`${title} — screenshot ${safeIndex + 1} of ${total}`}
                 loading="lazy"
+                referrerPolicy="no-referrer"
                 onError={() =>
                   setFailedUrls((prev) => ({ ...prev, [currentUrl]: true }))
                 }
@@ -244,6 +246,7 @@ export default function ProjectImageCarousel({
                 <img
                   src={thumbUrl}
                   alt={`${title} thumbnail ${thumbIdx + 1}`}
+                  referrerPolicy="no-referrer"
                   className="h-full w-full object-cover"
                 />
               </button>

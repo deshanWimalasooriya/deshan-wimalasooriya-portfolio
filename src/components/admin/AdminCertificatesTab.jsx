@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Award, Edit3, ExternalLink, Loader2, Plus, Trash2 } from 'lucide-react';
+import { Edit3, ExternalLink, Loader2, Plus, Trash2 } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { STARTER_CERTIFICATES } from '../../data/certificates';
 import { deleteCollectionItem, saveCmsItem } from '../../lib/firebase';
+import { getPrimaryImage } from '../../lib/media';
 import ImageUploader from '../ImageUploader';
+import MediaPreview from '../MediaPreview';
 import {
   AdminFormModal,
   AdminInput,
@@ -50,7 +52,7 @@ export default function AdminCertificatesTab({
       credentialUrl: cert.credentialUrl || '',
       category: cert.category || 'DevOps & Cloud',
       skillsText: (cert.skills || []).join(', '),
-      imageUrl: cert.imageUrl || '',
+      imageUrl: getPrimaryImage(cert),
     });
     setModalOpen(true);
   };
@@ -135,38 +137,43 @@ export default function AdminCertificatesTab({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {certificates.map((cert) => {
           const isStarter = String(cert.id).startsWith('starter-');
+          const certImage = getPrimaryImage(cert);
+
           return (
             <article
               key={cert.id || cert.title}
-              className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:border-[#334155] dark:bg-[#1E293B]"
+              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:border-[#334155] dark:bg-[#1E293B]"
             >
               <div>
-                {cert.imageUrl ? (
-                  <div className="mb-3 overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-100 p-1.5 dark:border-[#334155] dark:bg-slate-900">
-                    <img
-                      src={cert.imageUrl}
-                      alt={cert.title}
-                      className="h-32 w-full rounded-lg object-contain"
-                    />
-                  </div>
-                ) : (
-                  <div className="mb-3 flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-[#334155] dark:bg-[#0F172A]">
+                <MediaPreview
+                  src={certImage}
+                  alt={cert.title}
+                  fit="contain"
+                  emptyLabel="No certificate image"
+                  className="h-40 w-full border-b border-[#E2E8F0] dark:border-[#334155]"
+                />
+
+                <div className="p-5">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold text-[#D97706] dark:text-[#FBBF24]">
                       {cert.issuer}
                     </span>
-                    <Award className="h-4 w-4 text-[#D97706] dark:text-[#FBBF24]" aria-hidden="true" />
+                    <span className="font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      {cert.issueDate}
+                    </span>
                   </div>
-                )}
-
-                <p className="font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
-                  {cert.issueDate} {cert.credentialId ? `• ${cert.credentialId}` : ''}
-                </p>
-                <h3 className="mt-1.5 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {cert.title}
-                </h3>
+                  <h3 className="mt-1.5 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                    {cert.title}
+                  </h3>
+                  {cert.credentialId && (
+                    <p className="mt-1 font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      ID: {cert.credentialId}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-4 dark:border-[#334155]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] px-5 py-3.5 dark:border-[#334155]">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"

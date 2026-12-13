@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { EXPERIENCE_TYPES } from '../data/experiences';
+import { getPrimaryImage } from '../lib/media';
 import { EASE_OUT, PAGE_TRANSITION } from '../lib/motion';
 
 function getTypeIcon(type) {
@@ -20,7 +21,7 @@ function getTypeIcon(type) {
 
 function ExperienceLogo({ exp }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const logoUrl = (exp?.imageUrl || exp?.logoUrl || '').trim();
+  const logoUrl = getPrimaryImage(exp);
   const Icon = getTypeIcon(exp?.type);
 
   if (logoUrl && !imgFailed) {
@@ -30,6 +31,7 @@ function ExperienceLogo({ exp }) {
           src={logoUrl}
           alt={exp.organization}
           loading="lazy"
+          referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
           className="h-10 w-10 rounded-lg object-contain"
         />

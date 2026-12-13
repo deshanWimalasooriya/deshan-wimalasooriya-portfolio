@@ -11,7 +11,8 @@ import {
 import { useToast } from '../../context/ToastContext';
 import { PROJECT_CATEGORIES, STARTER_PROJECTS } from '../../data/projects';
 import { deleteCollectionItem, saveCmsItem } from '../../lib/firebase';
-import { getProjectImages } from '../../lib/projectMedia';
+import { getItemImages, getPrimaryImage } from '../../lib/media';
+import MediaPreview from '../MediaPreview';
 import MultiImageUploader from '../MultiImageUploader';
 import {
   AdminFormModal,
@@ -69,7 +70,7 @@ export default function AdminProjectsTab({ projects, hasRemoteProjects }) {
         .map((o) => (typeof o === 'string' ? o : `${o.metric} — ${o.label}`))
         .join('\n'),
       techStackText: (proj.techStack || []).join(', '),
-      images: getProjectImages(proj),
+      images: getItemImages(proj),
       liveUrl: proj.liveUrl || '',
       githubUrl: proj.githubUrl || '',
       featured: Boolean(proj.featured),
@@ -174,8 +175,8 @@ export default function AdminProjectsTab({ projects, hasRemoteProjects }) {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {projects.map((proj) => {
           const isStarter = String(proj.id).startsWith('starter-');
-          const projImages = getProjectImages(proj);
-          const coverUrl = projImages[0] || '';
+          const projImages = getItemImages(proj);
+          const coverUrl = getPrimaryImage(proj);
 
           return (
             <article
@@ -183,20 +184,22 @@ export default function AdminProjectsTab({ projects, hasRemoteProjects }) {
               className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:border-[#334155] dark:bg-[#1E293B]"
             >
               <div>
-                {coverUrl && (
-                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#0F172A]">
-                    <img
-                      src={coverUrl}
-                      alt={proj.title}
-                      className="h-full w-full object-cover"
-                    />
+                <div className="relative border-b border-[#E2E8F0] dark:border-[#334155]">
+                  <MediaPreview
+                    src={coverUrl}
+                    alt={proj.title}
+                    fit="cover"
+                    emptyLabel="No project images"
+                    className="h-44 w-full"
+                  />
+                  {projImages.length > 0 && (
                     <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-white/95 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0F172A] shadow-sm dark:border-[#334155] dark:bg-[#0F172A]/95 dark:text-[#F8FAFC]">
                       <Images className="h-3 w-3 text-[#2563EB] dark:text-[#38BDF8]" aria-hidden="true" />
                       {projImages.length}{' '}
                       {projImages.length === 1 ? 'photo' : 'photos'}
                     </span>
-                  </div>
-                )}
+                  )}
+                </div>
 
                 <div className="p-5">
                   <div className="flex items-start justify-between gap-3">

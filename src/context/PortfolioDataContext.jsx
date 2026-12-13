@@ -9,7 +9,7 @@ import {
   subscribeToCollection,
   subscribeToProfileSettings,
 } from '../lib/firebase';
-import { getProjectImages } from '../lib/projectMedia';
+import { getItemImages, getPrimaryImage } from '../lib/media';
 
 const PortfolioDataContext = createContext({
   profile: DEFAULT_PROFILE,
@@ -63,28 +63,13 @@ function sanitizeRemoteProfile(data) {
   return merged;
 }
 
-function normalizeImageField(item) {
+function normalizeMediaItem(item) {
   if (!item || typeof item !== 'object') return item;
-  const resolvedImage = (
-    item.imageUrl ||
-    item.image ||
-    item.coverImage ||
-    item.logoUrl ||
-    ''
-  ).trim();
-  return {
-    ...item,
-    imageUrl: resolvedImage,
-  };
-}
-
-function normalizeProjectItem(item) {
-  if (!item || typeof item !== 'object') return item;
-  const images = getProjectImages(item);
+  const images = getItemImages(item);
   return {
     ...item,
     images,
-    imageUrl: images[0] || '',
+    imageUrl: getPrimaryImage({ ...item, images }),
   };
 }
 
@@ -134,21 +119,21 @@ export function PortfolioDataProvider({ children }) {
       'projects',
       (items) =>
         setRemoteProjects(
-          sortByOrderThenNewest(items.map(normalizeProjectItem))
+          sortByOrderThenNewest(items.map(normalizeMediaItem))
         ),
       () => setRemoteProjects([])
     );
 
     const unsubGigs = subscribeToCollection(
       'gigs',
-      (items) => setRemoteGigs(sortByNewest(items.map(normalizeImageField))),
+      (items) => setRemoteGigs(sortByNewest(items.map(normalizeMediaItem))),
       () => setRemoteGigs([])
     );
 
     const unsubCertificates = subscribeToCollection(
       'certificates',
       (items) =>
-        setRemoteCertificates(sortByNewest(items.map(normalizeImageField))),
+        setRemoteCertificates(sortByNewest(items.map(normalizeMediaItem))),
       () => setRemoteCertificates([])
     );
 
@@ -156,7 +141,7 @@ export function PortfolioDataProvider({ children }) {
       'experiences',
       (items) =>
         setRemoteExperiences(
-          sortByOrderThenNewest(items.map(normalizeImageField))
+          sortByOrderThenNewest(items.map(normalizeMediaItem))
         ),
       () => setRemoteExperiences([])
     );
@@ -183,12 +168,17 @@ export function PortfolioDataProvider({ children }) {
     const projects =
       rawProjectsCount > 0
         ? remoteProjects
-        : STARTER_PROJECTS.map(normalizeProjectItem);
-    const gigs = rawGigsCount > 0 ? remoteGigs : STARTER_GIGS;
+        : STARTER_PROJECTS.map(normalizeMediaItem);
+    const gigs =
+      rawGigsCount > 0 ? remoteGigs : STARTER_GIGS.map(normalizeMediaItem);
     const certificates =
-      rawCertificatesCount > 0 ? remoteCertificates : STARTER_CERTIFICATES;
+      rawCertificatesCount > 0
+        ? remoteCertificates
+        : STARTER_CERTIFICATES.map(normalizeMediaItem);
     const experiences =
-      rawExperiencesCount > 0 ? remoteExperiences : STARTER_EXPERIENCES;
+      rawExperiencesCount > 0
+        ? remoteExperiences
+        : STARTER_EXPERIENCES.map(normalizeMediaItem);
 
     const isUsingStarterData =
       rawProjectsCount === 0 ||

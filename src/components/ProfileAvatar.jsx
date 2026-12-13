@@ -35,6 +35,7 @@ export default function ProfileAvatar({
       <img
         src={avatarUrl}
         alt={profile?.fullName || 'Deshan Wimalasooriya'}
+        referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
         className="h-full w-full select-none object-cover"
         style={{

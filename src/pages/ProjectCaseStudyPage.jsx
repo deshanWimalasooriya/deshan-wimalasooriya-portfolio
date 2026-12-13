@@ -16,8 +16,8 @@ import {
 import { Link, useParams } from 'react-router-dom';
 import ProjectImageCarousel from '../components/ProjectImageCarousel';
 import { usePortfolioData } from '../context/PortfolioDataContext';
+import { getItemImages } from '../lib/media';
 import { EASE_OUT, PAGE_TRANSITION } from '../lib/motion';
-import { getProjectImages } from '../lib/projectMedia';
 import NotFoundPage from './NotFoundPage';
 
 export default function ProjectCaseStudyPage() {
@@ -31,7 +31,7 @@ export default function ProjectCaseStudyPage() {
       ? projects[(Math.max(currentIndex, 0) + 1) % projects.length]
       : null;
 
-  const projectImages = useMemo(() => getProjectImages(project), [project]);
+  const projectImages = useMemo(() => getItemImages(project), [project]);
 
   const groupedTiers = useMemo(() => {
     if (!project) return [];
