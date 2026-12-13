@@ -1,0 +1,58 @@
+export const SKILL_GROUPS = [
+  {
+    id: 'devops',
+    category: 'Cloud, DevOps & OS',
+    code: '01',
+    summary: 'Infrastructure automation, container orchestration, and reliable shipping.',
+    items: [
+      'Linux (Ubuntu/RHEL)',
+      'GitHub Actions',
+      'Tekton',
+      'OpenShift',
+      'Docker',
+      'DNS & Networking',
+      'Firebase Hosting',
+    ],
+  },
+  {
+    id: 'mobile',
+    category: 'Mobile Engineering',
+    code: '02',
+    summary: 'Production cross-platform mobile apps with reactive state and cloud sync.',
+    items: [
+      'Flutter',
+      'Dart',
+      'BLoC',
+      'Provider',
+      'Firebase Auth & Firestore',
+      'Figma-to-Flutter',
+    ],
+  },
+  {
+    id: 'web',
+    category: 'Web & Backend',
+    code: '03',
+    summary: 'High-contrast, accessible web interfaces and clean RESTful services.',
+    items: [
+      'React',
+      'Vite',
+      'Tailwind CSS',
+      'JavaScript',
+      'Python',
+      'REST APIs',
+    ],
+  },
+  {
+    id: 'tooling',
+    category: 'Databases & Tooling',
+    code: '04',
+    summary: 'Structured data modeling, real-time stores, and disciplined version control.',
+    items: [
+      'MySQL',
+      'Cloud Firestore',
+      'Git & GitHub',
+      'Postman',
+      'VS Code',
+    ],
+  },
+];
