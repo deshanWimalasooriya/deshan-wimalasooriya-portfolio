@@ -17,7 +17,7 @@ export default function ProjectImageCarousel({
 }) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [fitMode, setFitMode] = useState('contain'); // 'contain' | 'cover' for detail view
+  const [fitMode, setFitMode] = useState('contain');
   const [failedUrls, setFailedUrls] = useState({});
 
   const total = images.length;
@@ -72,7 +72,7 @@ export default function ProjectImageCarousel({
         className={`group/carousel relative overflow-hidden ${
           isDetail
             ? 'aspect-[16/9] rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:border-[#334155] dark:bg-[#0F172A]'
-            : 'aspect-[16/10] border-b border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#0F172A]'
+            : 'aspect-[16/10] border-b border-[#E2E8F0] bg-[#F1F5F9] dark:border-[#334155] dark:bg-[#0F172A]'
         }`}
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -122,9 +122,9 @@ export default function ProjectImageCarousel({
           </motion.div>
         </AnimatePresence>
 
-        {/* Top-right Counter & Detail Controls */}
-        <div className="pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-1.5">
-          {isDetail && (
+        {/* Detail View Controls (Fit/Fill, Counter, Fullscreen) */}
+        {isDetail && (
+          <div className="pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-1.5">
             <button
               type="button"
               onClick={(e) => {
@@ -148,33 +148,90 @@ export default function ProjectImageCarousel({
                 </>
               )}
             </button>
-          )}
 
-          <span className="rounded-lg bg-[#0F172A]/80 px-2.5 py-1 font-mono text-[11px] font-semibold text-white backdrop-blur-xs">
-            {safeIndex + 1} / {total}
-          </span>
+            <span className="rounded-lg bg-[#0F172A]/80 px-2.5 py-1 font-mono text-[11px] font-semibold text-white backdrop-blur-xs">
+              {safeIndex + 1} / {total}
+            </span>
 
-          {isDetail && onOpenLightbox && (
-            <button
-              type="button"
-              onClick={() => onOpenLightbox(safeIndex)}
-              aria-label="Open fullscreen gallery lightbox"
-              title="Fullscreen"
-              className="pointer-events-auto inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white/90 text-[#0F172A] shadow-sm backdrop-blur-xs transition-colors hover:bg-white dark:border-[#334155] dark:bg-[#0F172A]/85 dark:text-[#F8FAFC]"
-            >
-              <Maximize2 className="h-4 w-4" aria-hidden="true" />
-            </button>
-          )}
-        </div>
+            {onOpenLightbox && (
+              <button
+                type="button"
+                onClick={() => onOpenLightbox(safeIndex)}
+                aria-label="Open fullscreen gallery lightbox"
+                title="Fullscreen"
+                className="pointer-events-auto inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white/90 text-[#0F172A] shadow-sm backdrop-blur-xs transition-colors hover:bg-white dark:border-[#334155] dark:bg-[#0F172A]/85 dark:text-[#F8FAFC]"
+              >
+                <Maximize2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
 
-        {/* Previous / Next Controls & Pagination Dots (hidden if single image) */}
-        {total > 1 && (
+        {/* Card View Sleek Bottom-Center Capsule < 1 / N > + Dots (matching web_Screens) */}
+        {!isDetail && total > 1 && (
+          <div
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1.5"
+          >
+            {/* Dots */}
+            <div className="flex items-center gap-1">
+              {images.map((_, dotIdx) => {
+                const isActive = dotIdx === safeIndex;
+                return (
+                  <button
+                    key={dotIdx}
+                    type="button"
+                    onClick={(e) =>
+                      goTo(dotIdx, dotIdx >= safeIndex ? 1 : -1, e)
+                    }
+                    aria-label={`View image ${dotIdx + 1} of ${total}`}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={`h-1.5 rounded-full transition-all ${
+                      isActive
+                        ? 'w-4 bg-[#2563EB] dark:bg-[#38BDF8]'
+                        : 'w-1.5 bg-[#0F172A]/35 hover:bg-[#0F172A]/60 dark:bg-white/40 dark:hover:bg-white/75'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+
+            {/* < 1 / N > Capsule */}
+            <div className="inline-flex items-center rounded-full border border-[#334155]/60 bg-[#0F172A]/85 px-1 py-0.5 text-white shadow-md backdrop-blur-xs">
+              <button
+                type="button"
+                onClick={(e) => goTo(safeIndex - 1, -1, e)}
+                aria-label="Previous image"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-white/15"
+              >
+                <ChevronLeft className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+              </button>
+              <span className="px-2 font-mono text-[11px] font-semibold tabular-nums">
+                {safeIndex + 1} / {total}
+              </span>
+              <button
+                type="button"
+                onClick={(e) => goTo(safeIndex + 1, 1, e)}
+                aria-label="Next image"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-white/15"
+              >
+                <ChevronRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Detail View Edge Arrows */}
+        {isDetail && total > 1 && (
           <>
             <button
               type="button"
               onClick={(e) => goTo(safeIndex - 1, -1, e)}
               aria-label="Previous image"
-              className="absolute top-1/2 left-2.5 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#E2E8F0] bg-white/90 text-[#0F172A] shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white sm:h-11 sm:w-11 dark:border-[#334155] dark:bg-[#0F172A]/85 dark:text-[#F8FAFC] dark:hover:bg-[#1E293B]"
+              className="absolute top-1/2 left-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#E2E8F0] bg-white/90 text-[#0F172A] shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white dark:border-[#334155] dark:bg-[#0F172A]/85 dark:text-[#F8FAFC] dark:hover:bg-[#1E293B]"
             >
               <ChevronLeft className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
             </button>
@@ -183,18 +240,17 @@ export default function ProjectImageCarousel({
               type="button"
               onClick={(e) => goTo(safeIndex + 1, 1, e)}
               aria-label="Next image"
-              className="absolute top-1/2 right-2.5 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#E2E8F0] bg-white/90 text-[#0F172A] shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white sm:h-11 sm:w-11 dark:border-[#334155] dark:bg-[#0F172A]/85 dark:text-[#F8FAFC] dark:hover:bg-[#1E293B]"
+              className="absolute top-1/2 right-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#E2E8F0] bg-white/90 text-[#0F172A] shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white dark:border-[#334155] dark:bg-[#0F172A]/85 dark:text-[#F8FAFC] dark:hover:bg-[#1E293B]"
             >
               <ChevronRight className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
             </button>
 
-            {/* Pagination Dots */}
             <div
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
               }}
-              className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#0F172A]/65 px-2.5 py-1.5 backdrop-blur-xs"
+              className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#0F172A]/70 px-2.5 py-1.5 backdrop-blur-xs"
             >
               {images.map((_, dotIdx) => {
                 const isActive = dotIdx === safeIndex;

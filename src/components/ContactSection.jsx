@@ -198,7 +198,7 @@ export default function ContactSection({
       aria-labelledby="contact-heading"
       className="py-20 md:py-28"
     >
-      <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Column: Direct Details & Copy Email */}
           <motion.div {...createRevealProps(0)} className="lg:col-span-5">
@@ -234,7 +234,7 @@ export default function ContactSection({
                   onClick={handleCopyEmail}
                   whileTap={{ scale: 0.98 }}
                   aria-label="Copy email address to clipboard"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#CBD5E1] hover:bg-white dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#475569]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#CBD5E1] hover:bg-white dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC] dark:hover:border-[#475569]"
                 >
                   {copied ? (
                     <>
@@ -384,7 +384,7 @@ export default function ContactSection({
                     aria-describedby={
                       fieldErrors.name ? 'contact-name-error' : undefined
                     }
-                    className={`mt-2 min-h-[44px] w-full rounded-lg border bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder-[#64748B] transition-colors focus:outline-none dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:placeholder-[#64748B] ${
+                    className={`mt-2 min-h-[44px] w-full rounded-lg border bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder-[#64748B] transition-colors focus:outline-none dark:bg-[#0B1120] dark:text-[#F8FAFC] dark:placeholder-[#64748B] ${
                       fieldErrors.name
                         ? 'border-red-500 focus:border-red-500'
                         : 'border-[#E2E8F0] focus:border-[#2563EB] dark:border-[#334155] dark:focus:border-[#38BDF8]'
@@ -423,7 +423,7 @@ export default function ContactSection({
                     aria-describedby={
                       fieldErrors.email ? 'contact-email-error' : undefined
                     }
-                    className={`mt-2 min-h-[44px] w-full rounded-lg border bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder-[#64748B] transition-colors focus:outline-none dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:placeholder-[#64748B] ${
+                    className={`mt-2 min-h-[44px] w-full rounded-lg border bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder-[#64748B] transition-colors focus:outline-none dark:bg-[#0B1120] dark:text-[#F8FAFC] dark:placeholder-[#64748B] ${
                       fieldErrors.email
                         ? 'border-red-500 focus:border-red-500'
                         : 'border-[#E2E8F0] focus:border-[#2563EB] dark:border-[#334155] dark:focus:border-[#38BDF8]'
@@ -455,7 +455,7 @@ export default function ContactSection({
                   value={formState.inquiryType}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] transition-colors focus:border-[#2563EB] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#38BDF8]"
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] transition-colors focus:border-[#2563EB] focus:outline-none dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC] dark:focus:border-[#38BDF8]"
                 >
                   {ALLOWED_INQUIRY_TYPES.map((type) => (
                     <option key={type} value={type}>
@@ -491,7 +491,7 @@ export default function ContactSection({
                   aria-describedby={
                     fieldErrors.message ? 'contact-message-error' : undefined
                   }
-                  className={`mt-2 w-full rounded-lg border bg-[#F8FAFC] p-3.5 text-sm leading-[1.65] text-[#0F172A] placeholder-[#64748B] transition-colors focus:outline-none dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:placeholder-[#64748B] ${
+                  className={`mt-2 w-full rounded-lg border bg-[#F8FAFC] p-3.5 text-sm leading-[1.65] text-[#0F172A] placeholder-[#64748B] transition-colors focus:outline-none dark:bg-[#0B1120] dark:text-[#F8FAFC] dark:placeholder-[#64748B] ${
                     fieldErrors.message
                       ? 'border-red-500 focus:border-red-500'
                       : 'border-[#E2E8F0] focus:border-[#2563EB] dark:border-[#334155] dark:focus:border-[#38BDF8]'
@@ -543,7 +543,7 @@ export default function ContactSection({
                   type="submit"
                   disabled={submitStatus === 'submitting'}
                   whileTap={{ scale: 0.98 }}
-                  className="inline-flex min-h-[44px] min-w-[168px] items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.24)] transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#38BDF8] dark:text-[#0F172A] dark:shadow-none dark:hover:bg-[#7DD3FC]"
+                  className="inline-flex min-h-[44px] min-w-[168px] items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.24)] transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#38BDF8] dark:text-[#0B1120] dark:shadow-none dark:hover:bg-[#7DD3FC]"
                 >
                   {submitStatus === 'submitting' ? (
                     <>

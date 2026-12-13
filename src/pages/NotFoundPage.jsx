@@ -30,7 +30,7 @@ export default function NotFoundPage() {
         <div className="mt-8">
           <Link
             to="/"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#2563EB] px-5 font-mono text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.24)] transition-colors hover:bg-[#1D4ED8] dark:bg-[#38BDF8] dark:text-[#0F172A] dark:shadow-none dark:hover:bg-[#7DD3FC]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#2563EB] px-5 font-mono text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.24)] transition-colors hover:bg-[#1D4ED8] dark:bg-[#38BDF8] dark:text-[#0B1120] dark:shadow-none dark:hover:bg-[#7DD3FC]"
           >
             cd ~ Return Home
           </Link>

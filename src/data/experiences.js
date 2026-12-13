@@ -1,6 +1,7 @@
 export const EXPERIENCE_TYPES = [
   'All',
-  'Work & Freelance',
+  'Work',
+  'Freelance',
   'Leadership',
   'Education',
 ];

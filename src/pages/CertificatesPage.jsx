@@ -18,7 +18,7 @@ function CertificateThumbnail({ cert, onInspect }) {
       type="button"
       onClick={() => onInspect(cert)}
       aria-label={`Preview certificate: ${cert.title}`}
-      className="group relative block aspect-[16/11] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#F8FAFC] text-left dark:border-[#334155] dark:bg-[#0F172A]"
+      className="group relative block aspect-[16/11] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#F8FAFC] text-left dark:border-[#334155] dark:bg-[#0B1120]"
     >
       {imageUrl && !imgFailed ? (
         <div className="flex h-full w-full items-center justify-center p-3">
@@ -83,7 +83,7 @@ export default function CertificatesPage() {
   return (
     <motion.div
       {...PAGE_TRANSITION}
-      className="mx-auto max-w-[1160px] px-4 py-14 sm:px-6 md:py-20 lg:px-8"
+      className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 md:py-18 lg:px-8"
     >
       {/* Header */}
       <header className="border-b border-[#E2E8F0] pb-10 dark:border-[#334155]">
@@ -154,7 +154,7 @@ export default function CertificatesPage() {
               <button
                 type="button"
                 onClick={() => setPreviewCert(cert)}
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#CBD5E1] hover:bg-white dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#CBD5E1] hover:bg-white dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC]"
               >
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Preview</span>
@@ -165,7 +165,7 @@ export default function CertificatesPage() {
                   href={cert.credentialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8] dark:bg-[#38BDF8] dark:text-[#0F172A]"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8] dark:bg-[#38BDF8] dark:text-[#0B1120]"
                 >
                   <span>Verify</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

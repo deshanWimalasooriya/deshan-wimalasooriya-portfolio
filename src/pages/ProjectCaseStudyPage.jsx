@@ -115,7 +115,7 @@ export default function ProjectCaseStudyPage() {
   return (
     <motion.div {...PAGE_TRANSITION}>
       {/* Sticky Top Breadcrumb */}
-      <div className="sticky top-16 z-30 border-b border-[#E2E8F0] bg-[#F8FAFC]/90 backdrop-blur-md dark:border-[#334155] dark:bg-[#0F172A]/90">
+      <div className="sticky top-16 z-30 border-b border-[#E2E8F0] bg-[#F8FAFC]/90 backdrop-blur-md dark:border-[#334155] dark:bg-[#0B1120]/90">
         <div className="mx-auto flex h-12 max-w-[1160px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link
             to="/projects"
@@ -280,7 +280,7 @@ export default function ProjectCaseStudyPage() {
                 <div className="space-y-4">
                   {groupedTiers.map((tier, idx) => (
                     <div key={tier.layer}>
-                      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5 dark:border-[#334155] dark:bg-[#0F172A]">
+                      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5 dark:border-[#334155] dark:bg-[#0B1120]">
                         <div className="mb-3 flex items-center justify-between">
                           <span className="font-mono text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                             {tier.layer}
@@ -346,7 +346,7 @@ export default function ProjectCaseStudyPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.2, ease: EASE_OUT }}
                     aria-live="polite"
-                    className="mt-6 rounded-xl border border-[#2563EB]/25 bg-[#F8FAFC] p-5 dark:border-[#38BDF8]/30 dark:bg-[#0F172A]"
+                    className="mt-6 rounded-xl border border-[#2563EB]/25 bg-[#F8FAFC] p-5 dark:border-[#38BDF8]/30 dark:bg-[#0B1120]"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3 dark:border-[#334155]">
                       <div className="flex items-center gap-2">
@@ -460,7 +460,7 @@ export default function ProjectCaseStudyPage() {
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.2, ease: EASE_OUT }}
               onClick={(e) => e.stopPropagation()}
-              className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#334155] bg-[#0F172A] shadow-2xl"
+              className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#334155] bg-[#0B1120] shadow-2xl"
             >
               <div className="flex items-center justify-between gap-4 border-b border-[#1E293B] px-5 py-3.5 text-[#F8FAFC]">
                 <div className="flex min-w-0 items-center gap-3">

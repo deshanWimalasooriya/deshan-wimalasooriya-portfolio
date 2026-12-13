@@ -68,7 +68,7 @@ export default function ExperiencePage() {
   return (
     <motion.div
       {...PAGE_TRANSITION}
-      className="mx-auto max-w-[1160px] px-4 py-14 sm:px-6 md:py-20 lg:px-8"
+      className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 md:py-18 lg:px-8"
     >
       {/* Page Header */}
       <header className="border-b border-[#E2E8F0] pb-10 dark:border-[#334155]">
@@ -99,7 +99,7 @@ export default function ExperiencePage() {
                 onClick={() => setSelectedType(tab)}
                 className={`relative min-h-[44px] rounded-lg px-4 text-sm font-medium transition-colors ${
                   isSelected
-                    ? 'text-white dark:text-[#0F172A]'
+                    ? 'text-white dark:text-[#0B1120]'
                     : 'text-[#475569] hover:text-[#0F172A] dark:text-[#CBD5E1] dark:hover:text-[#F8FAFC]'
                 }`}
               >
@@ -150,7 +150,7 @@ export default function ExperiencePage() {
                 {/* Timeline Marker */}
                 <span
                   aria-hidden="true"
-                  className={`absolute top-8 -left-[23px] h-3 w-3 rounded-full border-2 border-[#F8FAFC] sm:-left-[27px] dark:border-[#0F172A] ${
+                  className={`absolute top-8 -left-[23px] h-3 w-3 rounded-full border-2 border-[#F8FAFC] sm:-left-[27px] dark:border-[#0B1120] ${
                     exp.current
                       ? 'bg-[#059669] dark:bg-[#34D399]'
                       : 'bg-[#2563EB] dark:bg-[#38BDF8]'
@@ -168,7 +168,7 @@ export default function ExperiencePage() {
                       <span className="font-mono text-xs font-semibold text-[#2563EB] dark:text-[#38BDF8]">
                         {exp.period}
                       </span>
-                      <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-xs font-medium text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1]">
+                      <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-xs font-medium text-[#475569] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#CBD5E1]">
                         {exp.type}
                       </span>
                       {exp.current && (

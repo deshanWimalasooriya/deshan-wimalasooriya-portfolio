@@ -146,7 +146,7 @@ export default function AdminGigsTab({ gigs, hasRemoteGigs }) {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] transition-colors hover:bg-[#1D4ED8] dark:bg-[#38BDF8] dark:text-[#0F172A]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)] transition-colors hover:bg-[#1D4ED8] dark:bg-[#38BDF8] dark:text-[#0B1120]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Add New Fiverr Gig</span>
@@ -176,7 +176,7 @@ export default function AdminGigsTab({ gigs, hasRemoteGigs }) {
                 <div className="p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#38BDF8]">
+                      <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#38BDF8]">
                         {gig.category}
                       </span>
                       <button
@@ -185,7 +185,7 @@ export default function AdminGigsTab({ gigs, hasRemoteGigs }) {
                         className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
                           isActive
                             ? 'bg-[#059669]/10 text-[#059669] dark:text-[#34D399]'
-                            : 'bg-[#F1F5F9] text-[#64748B] dark:bg-[#0F172A] dark:text-[#94A3B8]'
+                            : 'bg-[#F1F5F9] text-[#64748B] dark:bg-[#0B1120] dark:text-[#94A3B8]'
                         }`}
                       >
                         {isActive ? 'Active' : 'Paused'}
@@ -196,7 +196,7 @@ export default function AdminGigsTab({ gigs, hasRemoteGigs }) {
                         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold ${
                           gig.featured
                             ? 'bg-amber-500/10 text-[#D97706] dark:text-[#FBBF24]'
-                            : 'bg-[#F1F5F9] text-[#64748B] dark:bg-[#0F172A] dark:text-[#94A3B8]'
+                            : 'bg-[#F1F5F9] text-[#64748B] dark:bg-[#0B1120] dark:text-[#94A3B8]'
                         }`}
                       >
                         <Star className="h-3 w-3" aria-hidden="true" />
@@ -222,7 +222,7 @@ export default function AdminGigsTab({ gigs, hasRemoteGigs }) {
                   <button
                     type="button"
                     onClick={() => openEdit(gig)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC]"
                   >
                     <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Edit</span>
@@ -387,14 +387,14 @@ export default function AdminGigsTab({ gigs, hasRemoteGigs }) {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="inline-flex min-h-[44px] items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60 dark:bg-[#38BDF8] dark:text-[#0F172A]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60 dark:bg-[#38BDF8] dark:text-[#0B1120]"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               <span>{editingId ? 'Save Gig' : 'Create Gig'}</span>

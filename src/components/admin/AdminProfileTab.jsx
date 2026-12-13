@@ -280,7 +280,7 @@ export default function AdminProfileTab({ profile }) {
             type="submit"
             disabled={saving}
             whileTap={{ scale: 0.98 }}
-            className="inline-flex min-h-[44px] min-w-[160px] items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.24)] transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#38BDF8] dark:text-[#0F172A] dark:shadow-none"
+            className="inline-flex min-h-[44px] min-w-[160px] items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.24)] transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#38BDF8] dark:text-[#0B1120] dark:shadow-none"
           >
             {saving ? (
               <>
@@ -311,7 +311,7 @@ export default function AdminProfileTab({ profile }) {
           </div>
 
           <div className="mt-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 dark:border-[#334155] dark:bg-[#0F172A]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 dark:border-[#334155] dark:bg-[#0B1120]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#059669] dark:bg-[#34D399]" aria-hidden="true" />
               <span className="font-mono text-[11px] text-[#475569] dark:text-[#CBD5E1]">
                 {formProfile.availability || 'Availability status'}
@@ -349,14 +349,14 @@ export default function AdminProfileTab({ profile }) {
           <div className="mt-6 space-y-2.5 border-t border-[#E2E8F0] pt-5 dark:border-[#334155]">
             <a
               href={`mailto:${formProfile.email}`}
-              className="flex min-h-[44px] items-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 font-mono text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+              className="flex min-h-[44px] items-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 font-mono text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC]"
             >
               <Mail className="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#38BDF8]" aria-hidden="true" />
               <span className="truncate">{formProfile.email}</span>
             </a>
             <a
               href={telHref}
-              className="flex min-h-[44px] items-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 font-mono text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+              className="flex min-h-[44px] items-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 font-mono text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC]"
             >
               <Phone className="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#38BDF8]" aria-hidden="true" />
               <span>{formProfile.phone}</span>
@@ -366,7 +366,7 @@ export default function AdminProfileTab({ profile }) {
                 href={formProfile.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 font-mono text-[11px] text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1]"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 font-mono text-[11px] text-[#475569] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#CBD5E1]"
               >
                 <Github className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">{githubHandle}</span>
@@ -375,7 +375,7 @@ export default function AdminProfileTab({ profile }) {
                 href={formProfile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 font-mono text-[11px] text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1]"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 font-mono text-[11px] text-[#475569] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#CBD5E1]"
               >
                 <Linkedin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>LinkedIn</span>
@@ -384,7 +384,7 @@ export default function AdminProfileTab({ profile }) {
                 href={formProfile.fiverrUrl || 'https://www.fiverr.com/'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 font-mono text-[11px] text-[#059669] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#34D399]"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 font-mono text-[11px] text-[#059669] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#34D399]"
               >
                 <Briefcase className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Fiverr</span>

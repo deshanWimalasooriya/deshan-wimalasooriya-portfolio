@@ -34,7 +34,7 @@ export function AdminInput({
         onBlur={onBlur}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder-[#64748B] transition-colors focus:outline-none dark:bg-[#0F172A] dark:text-[#F8FAFC] ${
+        className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder-[#64748B] transition-colors focus:outline-none dark:bg-[#0B1120] dark:text-[#F8FAFC] ${
           error
             ? 'border-red-500 focus:border-red-500'
             : 'border-[#E2E8F0] focus:border-[#2563EB] dark:border-[#334155] dark:focus:border-[#38BDF8]'
@@ -75,7 +75,7 @@ export function AdminTextarea({
         value={value ?? ''}
         placeholder={placeholder}
         onChange={onChange}
-        className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-sm leading-relaxed text-[#0F172A] placeholder-[#64748B] transition-colors focus:border-[#2563EB] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#38BDF8]"
+        className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-sm leading-relaxed text-[#0F172A] placeholder-[#64748B] transition-colors focus:border-[#2563EB] focus:outline-none dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC] dark:focus:border-[#38BDF8]"
       />
     </div>
   );
@@ -95,7 +95,7 @@ export function AdminSelect({ id, name, label, value, options, onChange }) {
         name={name}
         value={value ?? ''}
         onChange={onChange}
-        className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] transition-colors focus:border-[#2563EB] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:focus:border-[#38BDF8]"
+        className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] transition-colors focus:border-[#2563EB] focus:outline-none dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC] dark:focus:border-[#38BDF8]"
       >
         {options.map((opt) => (
           <option key={opt} value={opt}>
@@ -146,7 +146,7 @@ export function AdminFormModal({ open, title, onClose, children }) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#CBD5E1]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -210,7 +210,7 @@ export function ConfirmDeleteModal({
                 type="button"
                 disabled={deleting}
                 onClick={onCancel}
-                className="inline-flex min-h-[44px] items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+                className="inline-flex min-h-[44px] items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC]"
               >
                 Cancel
               </button>

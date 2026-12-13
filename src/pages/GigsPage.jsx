@@ -38,7 +38,7 @@ export default function GigsPage() {
   return (
     <motion.div
       {...PAGE_TRANSITION}
-      className="mx-auto max-w-[1160px] px-4 py-14 sm:px-6 md:py-20 lg:px-8"
+      className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 md:py-18 lg:px-8"
     >
       {/* Header */}
       <header className="border-b border-[#E2E8F0] pb-10 dark:border-[#334155]">
@@ -71,7 +71,7 @@ export default function GigsPage() {
                 onClick={() => setSelectedCategory(cat)}
                 className={`relative min-h-[44px] rounded-lg px-4 text-sm font-medium transition-colors ${
                   isSelected
-                    ? 'text-white dark:text-[#0F172A]'
+                    ? 'text-white dark:text-[#0B1120]'
                     : 'text-[#475569] hover:text-[#0F172A] dark:text-[#CBD5E1] dark:hover:text-[#F8FAFC]'
                 }`}
               >
@@ -129,7 +129,7 @@ export default function GigsPage() {
                       <span className="rounded-md border border-[#059669]/25 bg-[#059669]/10 px-2.5 py-1 font-semibold text-[#059669] dark:border-[#34D399]/30 dark:text-[#34D399]">
                         Starting at {gig.startingPrice}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1]">
+                      <span className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[#475569] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#CBD5E1]">
                         <Clock className="h-3 w-3" aria-hidden="true" />
                         {gig.deliveryTime}
                       </span>
@@ -147,7 +147,7 @@ export default function GigsPage() {
                       {(gig.tags || []).map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 font-mono text-[11px] font-medium text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1]"
+                          className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 font-mono text-[11px] font-medium text-[#475569] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#CBD5E1]"
                         >
                           {tag}
                         </span>
@@ -209,7 +209,7 @@ export default function GigsPage() {
                     href={gig.fiverrUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.22)] transition-colors hover:bg-[#1D4ED8] dark:bg-[#38BDF8] dark:text-[#0F172A] dark:shadow-none dark:hover:bg-[#7DD3FC]"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.22)] transition-colors hover:bg-[#1D4ED8] dark:bg-[#38BDF8] dark:text-[#0B1120] dark:shadow-none dark:hover:bg-[#7DD3FC]"
                   >
                     <span>Order on Fiverr</span>
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -217,7 +217,7 @@ export default function GigsPage() {
 
                   <Link
                     to={`/contact?type=${encodeURIComponent('Freelance Project')}&gig=${encodeURIComponent(gig.title)}`}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#CBD5E1] hover:bg-white dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#475569]"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#CBD5E1] hover:bg-white dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F8FAFC] dark:hover:border-[#475569]"
                   >
                     <span>Request Custom Quote</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -3,7 +3,7 @@ import { Terminal } from 'lucide-react';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { extractGithubHandle } from '../data/profile';
 
-const QUICK_COMMANDS = ['whoami', 'projects', 'stack', 'status', 'contact', 'clear'];
+const QUICK_COMMANDS = ['whoami', 'projects', 'gigs', 'stack', 'status', 'contact', 'clear'];
 
 function buildInitialHistory(profile) {
   return [
@@ -28,7 +28,7 @@ function buildInitialHistory(profile) {
 }
 
 export default function InteractiveTerminal() {
-  const { profile, projects } = usePortfolioData();
+  const { profile, projects, gigs } = usePortfolioData();
   const githubHandle = extractGithubHandle(profile.githubUrl);
 
   const [history, setHistory] = useState(() => buildInitialHistory(profile));
@@ -64,6 +64,12 @@ export default function InteractiveTerminal() {
         type: idx % 4 === 0 ? 'emerald' : idx % 4 === 1 ? 'amber' : idx % 4 === 2 ? 'indigo' : 'teal',
         text: `${idx + 1}. ${p.title}  [${p.category}]`,
       }));
+    } else if (cmd === 'gigs') {
+      const activeGigs = gigs.filter((g) => g.active !== false);
+      lines = activeGigs.slice(0, 5).map((g, idx) => ({
+        type: idx % 2 === 0 ? 'emerald' : 'accent',
+        text: `${idx + 1}. ${g.title}  (${g.startingPrice || '$25'} • ${g.deliveryTime || '3 Days'})`,
+      }));
     } else if (cmd === 'stack') {
       lines = [
         { type: 'accent', text: 'DevOps & OS : Linux, OpenShift, Tekton, GitHub Actions, Docker' },
@@ -87,14 +93,14 @@ export default function InteractiveTerminal() {
       lines = [
         {
           type: 'text',
-          text: 'Available commands: whoami, projects, stack, status, contact, clear',
+          text: 'Available commands: whoami, projects, gigs, stack, status, contact, clear',
         },
       ];
     } else {
       lines = [
         {
           type: 'error',
-          text: `zsh: command not found: ${cmd}. Try: whoami, projects, stack, status, contact`,
+          text: `zsh: command not found: ${cmd}. Try: whoami, projects, gigs, stack, status, contact`,
         },
       ];
     }
@@ -112,22 +118,22 @@ export default function InteractiveTerminal() {
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#1E293B] bg-[#0F172A] shadow-[0_20px_50px_rgba(15,23,42,0.16)] dark:border-[#334155] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
+    <div className="overflow-hidden rounded-2xl border border-[#1E293B] bg-[#0B1120] shadow-[0_20px_50px_rgba(15,23,42,0.16)] dark:border-[#334155] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
       {/* Window Title Bar */}
-      <div className="flex items-center justify-between border-b border-[#1E293B] bg-[#1E293B]/70 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-[#1E293B] bg-[#1E293B]/80 px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]/80" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]/85" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]/85" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]/85" />
           </div>
           <div className="flex items-center gap-1.5 font-mono text-xs text-[#CBD5E1]">
             <Terminal className="h-3.5 w-3.5 text-[#38BDF8]" strokeWidth={1.75} aria-hidden="true" />
-            <span>deshan@cloud-console: ~</span>
+            <span>deshan@portfolio: ~</span>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#334155] bg-[#0F172A] px-2.5 py-0.5 font-mono text-[11px] text-[#34D399]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#334155] bg-[#0B1120] px-2.5 py-0.5 font-mono text-[11px] text-[#34D399]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" aria-hidden="true" />
           LIVE
         </span>

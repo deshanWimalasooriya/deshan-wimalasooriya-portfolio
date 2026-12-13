@@ -248,7 +248,7 @@ export default function CommandPalette({ open, onClose }) {
                           className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-left transition-colors ${
                             isActive
                               ? 'bg-[#2563EB]/10 text-[#0F172A] dark:bg-[#38BDF8]/15 dark:text-[#F8FAFC]'
-                              : 'text-[#475569] hover:bg-[#F8FAFC] dark:text-[#CBD5E1] dark:hover:bg-[#0F172A]/60'
+                              : 'text-[#475569] hover:bg-[#F8FAFC] dark:text-[#CBD5E1] dark:hover:bg-[#0B1120]/60'
                           }`}
                         >
                           <div className="flex min-w-0 items-center gap-3">
@@ -274,7 +274,7 @@ export default function CommandPalette({ open, onClose }) {
                           </div>
 
                           <div className="flex shrink-0 items-center gap-2">
-                            <span className="hidden rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[10px] text-[#64748B] sm:inline dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]">
+                            <span className="hidden rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[10px] text-[#64748B] sm:inline dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#94A3B8]">
                               {item.group}
                             </span>
                             {isActive && (
@@ -292,7 +292,7 @@ export default function CommandPalette({ open, onClose }) {
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 font-mono text-[11px] text-[#64748B] dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#94A3B8]">
+            <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 font-mono text-[11px] text-[#64748B] dark:border-[#334155] dark:bg-[#0B1120]/60 dark:text-[#94A3B8]">
               <span>↑↓ Navigate • ↵ Select</span>
               <span>ESC Close</span>
             </div>
