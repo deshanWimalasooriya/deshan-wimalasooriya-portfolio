@@ -7,10 +7,15 @@ import Navbar from './components/Navbar';
 import ScrollProgressBar from './components/ScrollProgressBar';
 import ScrollToTop from './components/ScrollToTop';
 import AdminPage from './pages/AdminPage';
+import CertificatesPage from './pages/CertificatesPage';
+import ContactPage from './pages/ContactPage';
 import CvPage from './pages/CvPage';
+import ExperiencePage from './pages/ExperiencePage';
+import GigsPage from './pages/GigsPage';
 import HomePage from './pages/HomePage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProjectCaseStudyPage from './pages/ProjectCaseStudyPage';
+import ProjectsPage from './pages/ProjectsPage';
 
 export default function App() {
   const location = useLocation();
@@ -53,7 +58,12 @@ export default function App() {
           <AnimatePresence mode="wait">
             <Routes location={location} key={location.pathname}>
               <Route path="/" element={<HomePage />} />
+              <Route path="/projects" element={<ProjectsPage />} />
               <Route path="/projects/:slug" element={<ProjectCaseStudyPage />} />
+              <Route path="/gigs" element={<GigsPage />} />
+              <Route path="/experience" element={<ExperiencePage />} />
+              <Route path="/certificates" element={<CertificatesPage />} />
+              <Route path="/contact" element={<ContactPage />} />
               <Route path="/cv" element={<CvPage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<NotFoundPage />} />

@@ -1,16 +1,16 @@
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  Download,
   Github,
   Linkedin,
   Mail,
   MapPin,
   Phone,
+  Sparkles,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useProfile } from '../context/ProfileContext';
-import { PROFILE, extractGithubHandle } from '../data/profile';
+import { extractGithubHandle } from '../data/profile';
 import { EASE_OUT } from '../lib/motion';
 import InteractiveTerminal from './InteractiveTerminal';
 
@@ -19,16 +19,11 @@ export default function Hero() {
   const githubHandle = extractGithubHandle(profile.githubUrl);
   const telHref = `tel:${profile.phone.replace(/\s+/g, '')}`;
 
-  const scrollToProjects = (e) => {
-    e.preventDefault();
-    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
     <section
       id="home"
       aria-labelledby="hero-heading"
-      className="border-b border-[#E2E8F0] pt-12 pb-20 md:pt-20 md:pb-28 dark:border-[#334155]"
+      className="border-b border-[#E2E8F0] pt-12 pb-16 md:pt-16 md:pb-24 dark:border-[#334155]"
     >
       <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-10">
@@ -62,28 +57,28 @@ export default function Hero() {
             </p>
 
             <p className="mt-5 max-w-xl text-base leading-[1.65] text-[#475569] sm:text-lg dark:text-[#CBD5E1]">
-              {PROFILE.valueProposition}
+              {profile.bio}
             </p>
 
-            {/* Primary & Secondary CTAs (Hick's Law: max 2 side-by-side) */}
+            {/* Primary & Secondary CTAs (to /projects and /gigs) */}
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <motion.a
-                href="#projects"
-                onClick={scrollToProjects}
-                whileTap={{ scale: 0.98 }}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.24)] transition-colors hover:bg-[#1D4ED8] dark:bg-[#38BDF8] dark:text-[#0F172A] dark:shadow-none dark:hover:bg-[#7DD3FC]"
-              >
-                <span>Explore My Systems</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              </motion.a>
+              <motion.div whileTap={{ scale: 0.98 }}>
+                <Link
+                  to="/projects"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(37,99,235,0.24)] transition-colors hover:bg-[#1D4ED8] dark:bg-[#38BDF8] dark:text-[#0F172A] dark:shadow-none dark:hover:bg-[#7DD3FC]"
+                >
+                  <span>Explore Projects</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </Link>
+              </motion.div>
 
               <motion.div whileTap={{ scale: 0.98 }}>
                 <Link
-                  to="/cv"
+                  to="/gigs"
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-5 text-sm font-semibold text-[#0F172A] shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-all hover:border-[#CBD5E1] hover:shadow-[0_6px_20px_rgba(15,23,42,0.08)] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC] dark:hover:border-[#475569]"
                 >
-                  <Download className="h-4 w-4 text-[#2563EB] dark:text-[#38BDF8]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Download CV</span>
+                  <Sparkles className="h-4 w-4 text-[#059669] dark:text-[#34D399]" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Hire on Fiverr</span>
                 </Link>
               </motion.div>
             </div>
@@ -136,7 +131,7 @@ export default function Hero() {
             </div>
           </motion.div>
 
-          {/* Right Column: 6 cols — Clean Identity Frame + Interactive Terminal */}
+          {/* Right Column: 6 cols — Avatar Portrait Frame + Interactive Terminal */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -146,13 +141,22 @@ export default function Hero() {
             {/* Clean Portrait / Engineering Identity Frame */}
             <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)] sm:p-5 dark:border-[#334155] dark:bg-[#1E293B]">
               <div className="flex min-w-0 items-center gap-4">
-                <div
-                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#0F172A] font-mono text-xl font-bold tracking-tighter text-[#F8FAFC] dark:bg-[#0F172A] dark:ring-1 dark:ring-[#334155]"
-                  role="img"
-                  aria-label={`Engineering emblem for ${profile.fullName}`}
-                >
-                  DW
-                </div>
+                {profile.avatarUrl ? (
+                  <img
+                    src={profile.avatarUrl}
+                    alt={`${profile.fullName} portrait`}
+                    className="h-16 w-16 shrink-0 rounded-xl border border-[#E2E8F0] object-cover dark:border-[#334155]"
+                  />
+                ) : (
+                  <div
+                    className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#0F172A] font-mono text-xl font-bold tracking-tighter text-[#F8FAFC] dark:ring-1 dark:ring-[#334155]"
+                    role="img"
+                    aria-label={`Engineering emblem for ${profile.fullName}`}
+                  >
+                    DW
+                  </div>
+                )}
+
                 <div className="min-w-0">
                   <p className="truncate text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     {profile.fullName}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
+  Briefcase,
   Check,
   Clock,
   Copy,
@@ -320,6 +321,17 @@ export default function ContactSection({
                 <Linkedin className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>LinkedIn</span>
               </a>
+              {profile.fiverrUrl && (
+                <a
+                  href={profile.fiverrUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-medium text-[#475569] shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-colors hover:border-[#059669] hover:text-[#059669] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:hover:border-[#34D399] dark:hover:text-[#34D399]"
+                >
+                  <Briefcase className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Fiverr</span>
+                </a>
+              )}
             </div>
           </motion.div>
 

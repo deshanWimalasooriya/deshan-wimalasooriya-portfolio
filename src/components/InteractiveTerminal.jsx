@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Terminal } from 'lucide-react';
-import { useProfile } from '../context/ProfileContext';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import { extractGithubHandle } from '../data/profile';
 
 const QUICK_COMMANDS = ['whoami', 'projects', 'stack', 'status', 'contact', 'clear'];
@@ -28,7 +28,7 @@ function buildInitialHistory(profile) {
 }
 
 export default function InteractiveTerminal() {
-  const { profile } = useProfile();
+  const { profile, projects } = usePortfolioData();
   const githubHandle = extractGithubHandle(profile.githubUrl);
 
   const [history, setHistory] = useState(() => buildInitialHistory(profile));
@@ -60,12 +60,10 @@ export default function InteractiveTerminal() {
         { type: 'text', text: `Location: ${profile.location}` },
       ];
     } else if (cmd === 'projects') {
-      lines = [
-        { type: 'emerald', text: '1. Wimalasooriya Farms Digital Ecosystem  [wimalasooriya-farms.web.app]' },
-        { type: 'amber', text: '2. OpenShift & Tekton CI/CD Pipeline       [Flake8 + Nose + Buildah]' },
-        { type: 'indigo', text: '3. BookGrid Concurrent Library System      [4 Roles • Lock Arbitration]' },
-        { type: 'teal', text: '4. Sri Lanka Smart Travel Planner          [React + MySQL ML Schema]' },
-      ];
+      lines = projects.slice(0, 6).map((p, idx) => ({
+        type: idx % 4 === 0 ? 'emerald' : idx % 4 === 1 ? 'amber' : idx % 4 === 2 ? 'indigo' : 'teal',
+        text: `${idx + 1}. ${p.title}  [${p.category}]`,
+      }));
     } else if (cmd === 'stack') {
       lines = [
         { type: 'accent', text: 'DevOps & OS : Linux, OpenShift, Tekton, GitHub Actions, Docker' },

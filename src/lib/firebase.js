@@ -18,6 +18,7 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
+  writeBatch,
 } from 'firebase/firestore';
 
 export const ADMIN_EMAIL = 'deshanwimalasooriya00@gmail.com';
@@ -57,7 +58,7 @@ if (app && typeof window !== 'undefined') {
       }
     })
     .catch(() => {
-      // Ignore analytics initialization blocks (e.g., privacy extensions)
+      // Ignore analytics blocks
     });
 }
 
@@ -93,7 +94,6 @@ export function validateContactPayload({
 }) {
   const errors = {};
 
-  // Honeypot field should remain empty for human users
   if (companyWebsite && companyWebsite.trim().length > 0) {
     return { isValid: false, isSpam: true, errors };
   }
@@ -134,43 +134,36 @@ export function validateContactPayload({
 export function validateProfilePayload(profile) {
   const errors = {};
 
-  const fullName = (profile.fullName ?? '').trim();
-  if (fullName.length < 2) {
+  if ((profile.fullName ?? '').trim().length < 2) {
     errors.fullName = 'Full name is required (min 2 characters).';
   }
-
-  const headline = (profile.headline ?? '').trim();
-  if (headline.length < 5) {
+  if ((profile.headline ?? '').trim().length < 5) {
     errors.headline = 'Headline is required (min 5 characters).';
   }
-
-  const availability = (profile.availability ?? '').trim();
-  if (availability.length < 3) {
+  if ((profile.availability ?? '').trim().length < 3) {
     errors.availability = 'Availability status is required.';
   }
-
   const email = (profile.email ?? '').trim();
   if (!email || !EMAIL_PATTERN.test(email)) {
     errors.email = 'Please enter a valid working email address.';
   }
-
-  const phone = (profile.phone ?? '').trim();
-  if (phone.length < 6) {
+  if ((profile.phone ?? '').trim().length < 6) {
     errors.phone = 'Please enter a valid phone number.';
   }
-
-  const githubUrl = (profile.githubUrl ?? '').trim();
-  if (!isValidHttpUrl(githubUrl)) {
+  if (!isValidHttpUrl(profile.githubUrl ?? '')) {
     errors.githubUrl = 'Please enter a valid GitHub URL (https://...).';
   }
-
-  const linkedinUrl = (profile.linkedinUrl ?? '').trim();
-  if (!isValidHttpUrl(linkedinUrl)) {
+  if (!isValidHttpUrl(profile.linkedinUrl ?? '')) {
     errors.linkedinUrl = 'Please enter a valid LinkedIn URL (https://...).';
   }
-
-  const location = (profile.location ?? '').trim();
-  if (location.length < 2) {
+  if (
+    profile.fiverrUrl &&
+    profile.fiverrUrl.trim().length > 0 &&
+    !isValidHttpUrl(profile.fiverrUrl)
+  ) {
+    errors.fiverrUrl = 'Please enter a valid Fiverr URL (https://...).';
+  }
+  if ((profile.location ?? '').trim().length < 2) {
     errors.location = 'Location is required.';
   }
 
@@ -180,10 +173,6 @@ export function validateProfilePayload(profile) {
   };
 }
 
-/**
- * Persists a validated contact inquiry into Cloud Firestore `contact_messages`.
- * Never throws unformatted errors; returns `{ ok, code, error }`.
- */
 export async function submitContactMessage(payload) {
   const validation = validateContactPayload(payload);
 
@@ -234,9 +223,6 @@ export async function submitContactMessage(payload) {
   }
 }
 
-/**
- * Updates `site_settings/profile` in Cloud Firestore using merge semantics.
- */
 export async function updateAdminProfile(profileData) {
   const validation = validateProfilePayload(profileData);
   if (!validation.isValid) {
@@ -260,12 +246,15 @@ export async function updateAdminProfile(profileData) {
     const cleanPayload = {
       fullName: profileData.fullName.trim(),
       headline: profileData.headline.trim(),
+      bio: (profileData.bio ?? '').trim(),
       availability: profileData.availability.trim(),
       email: profileData.email.trim(),
       phone: profileData.phone.trim(),
       githubUrl: profileData.githubUrl.trim(),
       linkedinUrl: profileData.linkedinUrl.trim(),
+      fiverrUrl: (profileData.fiverrUrl ?? '').trim(),
       location: profileData.location.trim(),
+      avatarUrl: (profileData.avatarUrl ?? '').trim(),
       updatedAt: serverTimestamp(),
     };
 
@@ -300,6 +289,174 @@ export function subscribeToProfileSettings(onData, onError) {
       if (onError) onError(err);
     }
   );
+}
+
+export function subscribeToCollection(collectionName, onData, onError) {
+  if (!db) {
+    return () => {};
+  }
+  const q = query(collection(db, collectionName));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+      }));
+      onData(items);
+    },
+    (err) => {
+      if (onError) onError(err);
+    }
+  );
+}
+
+export async function saveCollectionItem(collectionName, data, itemId = null) {
+  if (!db) {
+    return { ok: false, error: 'Firebase is not configured.' };
+  }
+
+  try {
+    if (itemId) {
+      await setDoc(
+        doc(db, collectionName, itemId),
+        { ...data, updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+      return { ok: true, id: itemId };
+    }
+
+    const ref = await addDoc(collection(db, collectionName), {
+      ...data,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return { ok: true, id: ref.id };
+  } catch (err) {
+    return {
+      ok: false,
+      error:
+        err?.code === 'permission-denied'
+          ? 'Permission denied. Sign in with the authorized admin account.'
+          : err?.message || `Failed to save item in ${collectionName}.`,
+    };
+  }
+}
+
+export async function deleteCollectionItem(collectionName, itemId) {
+  if (!db) {
+    return { ok: false, error: 'Firebase is not configured.' };
+  }
+  try {
+    await deleteDoc(doc(db, collectionName, itemId));
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error:
+        err?.code === 'permission-denied'
+          ? 'Permission denied when deleting item.'
+          : err?.message || `Failed to delete item from ${collectionName}.`,
+    };
+  }
+}
+
+export async function seedStarterPortfolioData({
+  profile,
+  projects,
+  gigs,
+  certificates,
+  experiences,
+  existingCounts,
+}) {
+  if (!db) {
+    return { ok: false, error: 'Firebase is not configured.' };
+  }
+
+  try {
+    const batch = writeBatch(db);
+    let writes = 0;
+
+    if (!existingCounts.hasRemoteProfile && profile) {
+      batch.set(
+        doc(db, 'site_settings', 'profile'),
+        { ...profile, updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+      writes += 1;
+    }
+
+    if (existingCounts.projects === 0) {
+      projects.forEach((item) => {
+        const ref = doc(collection(db, 'projects'));
+        const rest = { ...item };
+        delete rest.id;
+        batch.set(ref, {
+          ...rest,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        writes += 1;
+      });
+    }
+
+    if (existingCounts.gigs === 0) {
+      gigs.forEach((item) => {
+        const ref = doc(collection(db, 'gigs'));
+        const rest = { ...item };
+        delete rest.id;
+        batch.set(ref, {
+          ...rest,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        writes += 1;
+      });
+    }
+
+    if (existingCounts.certificates === 0) {
+      certificates.forEach((item) => {
+        const ref = doc(collection(db, 'certificates'));
+        const rest = { ...item };
+        delete rest.id;
+        batch.set(ref, {
+          ...rest,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        writes += 1;
+      });
+    }
+
+    if (existingCounts.experiences === 0) {
+      experiences.forEach((item) => {
+        const ref = doc(collection(db, 'experiences'));
+        const rest = { ...item };
+        delete rest.id;
+        batch.set(ref, {
+          ...rest,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        writes += 1;
+      });
+    }
+
+    if (writes === 0) {
+      return { ok: true, count: 0 };
+    }
+
+    await batch.commit();
+    return { ok: true, count: writes };
+  } catch (err) {
+    return {
+      ok: false,
+      error:
+        err?.code === 'permission-denied'
+          ? 'Permission denied while seeding starter data.'
+          : err?.message || 'Failed to seed starter data.',
+    };
+  }
 }
 
 export function subscribeToAuth(callback) {
@@ -392,19 +549,5 @@ export async function toggleMessageStatus(messageId, currentStatus) {
 }
 
 export async function deleteContactMessage(messageId) {
-  if (!db) {
-    return { ok: false, error: 'Firestore is not configured.' };
-  }
-  try {
-    await deleteDoc(doc(db, 'contact_messages', messageId));
-    return { ok: true };
-  } catch (err) {
-    return {
-      ok: false,
-      error:
-        err?.code === 'permission-denied'
-          ? 'Permission denied when deleting message.'
-          : 'Failed to delete message.',
-    };
-  }
+  return deleteCollectionItem('contact_messages', messageId);
 }

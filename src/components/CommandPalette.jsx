@@ -2,37 +2,38 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
+  Award,
+  Briefcase,
+  Compass,
   Copy,
   FileText,
   FolderGit2,
-  Hash,
   Lock,
+  Mail,
   Moon,
   Search,
+  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { useProfile } from '../context/ProfileContext';
+import { useNavigate } from 'react-router-dom';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
-import { PROJECTS } from '../data/projects';
 import { EASE_OUT } from '../lib/motion';
 
-const SECTION_ITEMS = [
-  { id: 'sec-home', label: 'Jump to Hero / Overview', target: 'home', group: 'Sections' },
-  { id: 'sec-about', label: 'Jump to About & Pipeline Simulator', target: 'about', group: 'Sections' },
-  { id: 'sec-projects', label: 'Jump to Featured Projects', target: 'projects', group: 'Sections' },
-  { id: 'sec-stack', label: 'Jump to Tech Stack Matrix', target: 'stack', group: 'Sections' },
-  { id: 'sec-experience', label: 'Jump to Experience & Milestones', target: 'experience', group: 'Sections' },
-  { id: 'sec-services', label: 'Jump to Freelance Services', target: 'services', group: 'Sections' },
-  { id: 'sec-contact', label: 'Jump to Contact Form', target: 'contact', group: 'Sections' },
+const PAGE_LINKS = [
+  { id: 'pg-home', label: 'Home', path: '/', subtitle: 'Overview & Live Terminal', icon: Compass },
+  { id: 'pg-projects', label: 'Projects Showcase', path: '/projects', subtitle: 'Systems & Case Studies', icon: FolderGit2 },
+  { id: 'pg-gigs', label: 'Fiverr Gigs & Works', path: '/gigs', subtitle: 'Freelance Flutter & Firebase', icon: Sparkles },
+  { id: 'pg-experience', label: 'Experience & Positions', path: '/experience', subtitle: 'Timeline & Roles', icon: Briefcase },
+  { id: 'pg-certificates', label: 'Certificates & Credentials', path: '/certificates', subtitle: 'Verified Badges', icon: Award },
+  { id: 'pg-contact', label: 'Contact Deshan', path: '/contact', subtitle: 'Direct Email, Phone & Form', icon: Mail },
 ];
 
 export default function CommandPalette({ open, onClose }) {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { profile } = useProfile();
+  const { profile, projects, gigs } = usePortfolioData();
   const { isDark, toggleTheme } = useTheme();
   const { showToast } = useToast();
 
@@ -41,29 +42,34 @@ export default function CommandPalette({ open, onClose }) {
   const inputRef = useRef(null);
 
   const items = useMemo(() => {
-    const projectActions = PROJECTS.map((p) => ({
-      id: `proj-${p.slug}`,
-      label: `Case Study: ${p.title}`,
-      subtitle: p.badge,
+    const pageActions = PAGE_LINKS.map((pg) => ({
+      id: pg.id,
+      label: pg.label,
+      subtitle: pg.subtitle,
+      group: 'Pages',
+      icon: pg.icon,
+      run: () => navigate(pg.path),
+    }));
+
+    const projectActions = projects.map((p) => ({
+      id: `proj-${p.id || p.slug}`,
+      label: `Project: ${p.title}`,
+      subtitle: p.category || p.badge,
       group: 'Case Studies',
       icon: FolderGit2,
       run: () => navigate(`/projects/${p.slug}`),
     }));
 
-    const sectionActions = SECTION_ITEMS.map((sec) => ({
-      id: sec.id,
-      label: sec.label,
-      subtitle: `#${sec.target}`,
-      group: sec.group,
-      icon: Hash,
-      run: () => {
-        if (location.pathname === '/') {
-          document.getElementById(sec.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else {
-          navigate(`/#${sec.target}`);
-        }
-      },
-    }));
+    const gigActions = gigs
+      .filter((g) => g.active !== false)
+      .map((g) => ({
+        id: `gig-${g.id || g.title}`,
+        label: `Gig: ${g.title}`,
+        subtitle: `${g.startingPrice} • ${g.deliveryTime}`,
+        group: 'Fiverr Gigs',
+        icon: Sparkles,
+        run: () => navigate('/gigs'),
+      }));
 
     const utilityActions = [
       {
@@ -91,7 +97,9 @@ export default function CommandPalette({ open, onClose }) {
       },
       {
         id: 'act-theme',
-        label: isDark ? 'Switch to Light Mode (Daylight)' : 'Switch to Dark Mode (Midnight Navy)',
+        label: isDark
+          ? 'Switch to Light Mode (Daylight)'
+          : 'Switch to Dark Mode (Midnight Navy)',
         subtitle: 'Toggle theme',
         group: 'Quick Actions',
         icon: isDark ? Sun : Moon,
@@ -103,7 +111,7 @@ export default function CommandPalette({ open, onClose }) {
       },
       {
         id: 'act-admin',
-        label: 'Open Admin Panel',
+        label: 'Open Admin CMS Panel',
         subtitle: '/admin',
         group: 'Quick Actions',
         icon: Lock,
@@ -111,8 +119,8 @@ export default function CommandPalette({ open, onClose }) {
       },
     ];
 
-    return [...utilityActions, ...projectActions, ...sectionActions];
-  }, [isDark, location.pathname, navigate, profile.email, showToast, toggleTheme]);
+    return [...pageActions, ...projectActions, ...gigActions, ...utilityActions];
+  }, [gigs, isDark, navigate, profile.email, projects, showToast, toggleTheme]);
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -206,7 +214,7 @@ export default function CommandPalette({ open, onClose }) {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search sections, case studies, CV, or quick actions..."
+                placeholder="Jump to pages, case studies, Fiverr gigs, or actions..."
                 aria-label="Search commands"
                 className="min-h-[36px] w-full bg-transparent text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#94A3B8]"
               />
@@ -284,7 +292,6 @@ export default function CommandPalette({ open, onClose }) {
               )}
             </div>
 
-            {/* Footer Hints */}
             <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 font-mono text-[11px] text-[#64748B] dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#94A3B8]">
               <span>↑↓ Navigate • ↵ Select</span>
               <span>ESC Close</span>

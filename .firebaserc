@@ -1,5 +1,15 @@
 {
   "projects": {
     "default": "deshan-portfolio-f9d9f"
-  }
+  },
+  "targets": {
+    "deshan-portfolio-f9d9f": {
+      "hosting": {
+        "portfolio": [
+          "deshan-wimalasooriya"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }

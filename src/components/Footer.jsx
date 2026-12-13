@@ -22,16 +22,28 @@ export default function Footer() {
           <span>Built with React &amp; Firebase</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <Link
+            to="/projects"
+            className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 text-sm font-medium text-[#475569] transition-colors hover:text-[#0F172A] dark:text-[#CBD5E1] dark:hover:text-[#F8FAFC]"
+          >
+            Projects
+          </Link>
+          <Link
+            to="/gigs"
+            className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 text-sm font-medium text-[#475569] transition-colors hover:text-[#0F172A] dark:text-[#CBD5E1] dark:hover:text-[#F8FAFC]"
+          >
+            Fiverr Gigs
+          </Link>
           <Link
             to="/cv"
-            className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#475569] transition-colors hover:text-[#0F172A] dark:text-[#CBD5E1] dark:hover:text-[#F8FAFC]"
+            className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 text-sm font-medium text-[#475569] transition-colors hover:text-[#0F172A] dark:text-[#CBD5E1] dark:hover:text-[#F8FAFC]"
           >
             Resume / CV
           </Link>
           <Link
             to="/admin"
-            className="inline-flex min-h-[44px] items-center rounded-lg px-3 font-mono text-xs text-[#64748B] transition-colors hover:text-[#2563EB] dark:text-[#94A3B8] dark:hover:text-[#38BDF8]"
+            className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 font-mono text-xs text-[#64748B] transition-colors hover:text-[#2563EB] dark:text-[#94A3B8] dark:hover:text-[#38BDF8]"
           >
             Admin
           </Link>

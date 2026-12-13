@@ -7,8 +7,28 @@ service cloud.firestore {
         && request.auth.token.email == 'deshanwimalasooriya00@gmail.com';
     }
 
-    // Publicly readable site profile settings; admin-only writes
-    match /site_settings/profile {
+    // Publicly readable portfolio CMS collections; admin-only writes
+    match /site_settings/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /projects/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /gigs/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /certificates/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /experiences/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
